@@ -68,7 +68,11 @@ Trois points à ne pas rater :
 - **Un remboursement reprend les crédits.** Décidez en amont ce qui se passe si
   le solde a déjà été consommé : passer en négatif est honnête, refuser est
   défendable, ignorer le cas en silence n'est ni l'un ni l'autre. Consignez
-  votre choix par écrit.
+  votre choix par écrit. Retrouvez le compte grâce au crédit enregistré pour cet
+  `order_id`, jamais grâce au payload du remboursement : il ne porte en général
+  aucun `custom`. Et si votre journal a une clé unique sur la commande, ajoutez-y
+  le type d'écriture : sur la commande seule, elle refuse la ligne de
+  remboursement comme doublon.
 
 ## Étape 3 — consommer : vérifier, travailler, facturer — dans cet ordre
 

@@ -62,6 +62,10 @@ Three things this has to get right:
 - **A refund removes the credits.** Decide up front what happens when the
   balance has already been spent: going negative is honest, refusing is
   defensible, silently ignoring it is neither. Write the choice down.
+  Find the account through the credit you booked for that `order_id`, never
+  through the refund's payload: it usually carries no `custom`. And if the
+  ledger has a unique key on the order, put the kind of entry into it — on the
+  order alone it refuses the refund row as a duplicate.
 
 ## Step 3 — spending: check, work, charge — in that order
 

@@ -174,10 +174,14 @@ relecture :
   `product_id`. Confrontez les deux et laissez gagner le produit **facturé** —
   un écart est une ligne d'erreur, pas un choix silencieux. Accorder sur la seule
   clé nommée revient à laisser une requête décider quel plan quelqu'un obtient
-  pour l'argent qu'il a réellement versé. Si le payload nomme un `product_id` que
-  votre registre ne connaît pas, croyez le nom : un produit non synchronisé et un
-  achat venu d'ailleurs se ressemblent, et un achat sans aucun `custom` doit
-  encore se résoudre par `product_id` seul.
+  pour l'argent qu'il a réellement versé. 🚨 Si le payload nomme un `product_id` que
+  votre registre ne connaît pas, **n'accordez rien** et consignez une erreur.
+  L'acheteur peut écrire `custom` lui-même — il suffit de l'ajouter à un lien
+  ordinaire vers le formulaire de commande —, donc croire le nom permettrait
+  d'acheter l'autre produit le moins cher du vendeur en nommant votre offre la
+  plus chère. Seule exception : le produit nommé n'a encore aucun id dans votre
+  registre, parce qu'il n'a jamais été synchronisé. Un achat sans aucun `custom`
+  doit encore se résoudre par `product_id` seul.
 
 ## Étape 5 — prouvez-le
 

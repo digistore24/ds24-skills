@@ -167,10 +167,13 @@ invisibles:
   Compara las dos y deja ganar al producto **cobrado** — una discrepancia es una
   línea de error, no una decisión silenciosa. Conceder solo por la clave nombrada
   significa que una sola petición decide qué plan recibe alguien por el dinero
-  que realmente pagó. Cuando el payload nombra un `product_id` que tu registro no
-  conoce, cree al nombre: un producto sin sincronizar y una compra de fuera de tu
-  registro tienen ese mismo aspecto, y una compra sin `custom` alguno todavía
-  tiene que resolverse solo por `product_id`.
+  que realmente pagó. 🚨 Cuando el payload nombra un `product_id` que tu registro no
+  conoce, **no concedas nada** y registra un error. El propio comprador puede
+  escribir `custom` — basta con añadirlo a un enlace normal del formulario de
+  pedido —, así que creer al nombre permitiría comprar el producto ajeno más
+  barato del vendedor y nombrar tu plan más caro. La única excepción: el producto
+  nombrado aún no tiene ningún id en tu registro, porque nunca se sincronizó. Una
+  compra sin `custom` alguno todavía tiene que resolverse solo por `product_id`.
 
 ## Paso 5 — demuéstralo
 

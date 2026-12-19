@@ -69,7 +69,11 @@ Tres cosas que hay que hacer bien:
 - **Un reembolso retira los créditos.** Decide de antemano qué pasa cuando el
   saldo ya se ha consumido: dejarlo en negativo es honesto, negarse es
   defendible, ignorarlo en silencio no es ni lo uno ni lo otro. Deja la decisión
-  por escrito.
+  por escrito. Busca la cuenta a través del abono que registraste para ese
+  `order_id`, nunca a través del payload del reembolso: normalmente no lleva
+  `custom`. Y si tu libro de movimientos tiene una clave única sobre el pedido,
+  incluye en ella el tipo de movimiento: solo con el pedido, rechaza la fila del
+  reembolso por duplicada.
 
 ## Paso 3 — consumir: comprobar, trabajar, cobrar — en ese orden
 

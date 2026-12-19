@@ -153,10 +153,13 @@ Write these down in the app's own notes, because they are invisible in review:
   the two against each other and let the **charged** product win — a mismatch is
   an error line, not a silent choice. Granting on the named key alone means one
   request decides which plan somebody gets for the money they actually paid.
-  Where the payload names a `product_id` your registry does not know, believe the
-  name: an unsynced product and a purchase from outside your registry both look
-  like that, and a purchase with no `custom` at all still has to resolve through
-  `product_id` alone.
+  🚨 Where the payload names a `product_id` your registry does not know, **grant
+  nothing** and log an error. A buyer can write `custom` themselves — it can be
+  appended to an ordinary order-form link — so believing the name would let
+  somebody buy the vendor's cheapest other product and name your dearest plan.
+  The one exception: the named product has no id in your registry yet, because
+  it was never synced. A purchase with no `custom` at all still has to resolve
+  through `product_id` alone.
 
 ## Step 5 — prove it
 
