@@ -60,7 +60,7 @@ and whose every real payment is refused as "signature invalid".
 | Skill | Read it when |
 |---|---|
 | **`ds24-billing`** | **always first** — it works out what exists and starts the right one |
-| `ds24-products` | the API key, creating products, registering the IPN connection |
+| `ds24-products` | the API key, creating products (type, picture, affiliate commission, upsells), registering the IPN connection |
 | `ds24-ipn` | the webhook: signature, events, idempotency — and how to prove it |
 | `ds24-entitlements` | turning a paid order into "may use the product" |
 | `ds24-checkout` | the buy link, selecting the product's payment plan, the thank-you page |

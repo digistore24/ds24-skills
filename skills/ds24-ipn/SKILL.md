@@ -112,7 +112,7 @@ anywhere in the app. Put it in `supabase/config.toml`:
 verify_jwt = false
 ```
 
-## Step 4 — the five invariants that are not in the switch
+## Step 4 — the invariants that are not in the switch
 
 Write these down in the app's own notes, because they are invisible in review:
 
@@ -124,6 +124,15 @@ Write these down in the app's own notes, because they are invisible in review:
   no later event may reopen it. Delivery is unordered, so a redelivered
   `on_payment` can arrive *after* the refund. Guard on the stored state, before
   looking at the event name.
+- **An upsell is its OWN order, with its own `order_id`.** An upsell or order
+  bump bought straight after the first purchase is billed separately: its own
+  `order_id` (seen on a real test purchase: the first order's number with a
+  digit appended — rely only on it being different), its own `on_payment`,
+  resolved like any purchase through its `product_id`, and refunded on its own.
+  So "the upsell reuses the order id and overwrites the first purchase" is not a
+  bug to fix — an agent that reports it has read one order's rules into two.
+  The access needs no code beyond what this skill builds; setting the flow up is
+  **`ds24-products`**, *Upsells*.
 - **A product you do not know grants nothing.** The IPN connection is registered
   with a `product_ids` list, and `all` — the whole vendor account — is a normal
   setting (see **`ds24-products`**). So events for an older funnel, a second app

@@ -1,7 +1,7 @@
 ---
 name: ds24-products
 language: es
-description: Úsala al conectar una app con una cuenta de Digistore24 por primera vez — introducir la clave de API, crear los productos que se van a vender, registrar la conexión IPN (el webhook) y solicitar la aprobación del marketplace. Úsala también siempre que el usuario mencione una clave de API de Digistore24, diga «conectar Digistore», quiera crear productos o planes, registrar una URL de IPN, o pregunte por qué Digistore24 nunca llama a su webhook.
+description: Úsala al conectar una app con una cuenta de Digistore24 por primera vez — introducir la clave de API, crear los productos que se van a vender, registrar la conexión IPN (el webhook) y solicitar la aprobación del marketplace. Úsala también siempre que el usuario mencione una clave de API de Digistore24, diga «conectar Digistore», quiera crear productos o planes, registrar una URL de IPN, o pregunte por qué Digistore24 nunca llama a su webhook — y para un upsell tras la compra, una comisión de afiliados, o el tipo de producto y la imagen que muestra el formulario de pedido.
 ---
 
 > **Español** · Original en inglés — [`SKILL.md`](SKILL.md) · [Français](SKILL.fr.md)
@@ -157,8 +157,8 @@ y aprobaciones nuevas.
 entorno** (dev / prod — staging solo si existe de verdad). Los productos que
 creas contra una URL de vista previa o de desarrollo son artículos de prueba:
 dales sus propios ids en el registro, márcalos de forma visible en el nombre
-del producto (`"Pro [DEV]"` — la API de Digistore24 no tiene campo de etiqueta;
-el nombre es lo que una persona ve en el backoffice) y deja limpios los nombres
+del producto (`"Pro [DEV]"` — el nombre es lo que ven el comprador y cualquiera en el
+backoffice; la etiqueta del Paso 3 sirve para filtrar) y deja limpios los nombres
 de los productos en producción. Un conjunto nunca debe apropiarse de los
 productos del otro — véase la nota sobre idempotencia más abajo. Un vendedor
 que solo sincroniza contra el dominio en producción tiene un único conjunto, y
@@ -343,6 +343,86 @@ aviso que la gente aprende a cerrar sin leer. Si algunas entradas son
 borradores y no ofertas, dale a tu lista un marcador que las deje fuera de la
 sincronización, en vez de pedirle al usuario que borre un texto que todavía
 quiere.
+
+### Lo que muestra el formulario de pedido — tipo de producto e imagen
+
+En el formulario de pedido hay dos cosas que decide Digistore24 si no indicas
+otra cosa, y las dos han pillado por sorpresa a más de un vendedor:
+
+- **El tipo de producto.** Un producto creado sin `data[product_type_id]`
+  recibe el valor por defecto de Digistore24 — «Kurse oder Webinare» (cursos o
+  webinars) — venda un curso, una suscripción de software o un paquete de
+  créditos. Deja que la lista de precios nombre el id del tipo y envíalo solo
+  cuando lo nombre.
+- **La imagen.** `data[image_url]` (https) se aplica **solo donde la cuenta
+  puede usar URLs de imagen**; en otro caso Digistore24 la descarta sin decir
+  nada y `updateProduct` responde igualmente con éxito. Una imagen subida a la
+  biblioteca de imágenes del backoffice funciona siempre: `data[image_id]`.
+
+**No envíes ninguno de los dos si la lista de precios no lo nombra**, así un
+tipo o una imagen que el vendedor eligió en el backoffice sobrevive a cada
+sincronización posterior. Y di en la salida de la sincronización qué ofertas
+no tienen tipo, o solo una URL de imagen — nada más te lo va a avisar.
+
+### Afiliados — la comisión es 0 % salvo que la envíes
+
+Los afiliados promocionan un producto con su propio enlace (el *promolink*,
+`https://www.checkout-ds24.com/redir/<id del producto>/<su id>/`) y Digistore24
+les paga una parte de cada venta que aportan. Tres hechos de la API deciden lo
+que tu sincronización debe hacer:
+
+- 🚨 **`createProduct` pone `affiliate_commission` a 0 por defecto.** Un
+  producto que crea tu sincronización no paga nada a los afiliados, sin que
+  nada lo avise. Si el vendedor quiere afiliados, guarda la comisión en la lista de
+  precios (`affiliate: { commissionPercent: 30 }`) y envía
+  `data[affiliate_commission]` al crear Y al actualizar — se define en un
+  único sitio, como el precio.
+- **`data[is_affiliation_auto_accepted]` existe SOLO en `createProduct`** —
+  `updateProduct` no lo acepta. Para un producto que ya existe, dilo y envía al
+  vendedor a *Affiliates & partners → Quick setup*.
+- **El promolink lleva a la PÁGINA DE VENTA guardada en el producto**
+  (`data[salespage_url]`). Sin ella, el visitante del afiliado llega al
+  formulario de pedido sin más. Envía la página de inicio pública https de la
+  app; una dirección local o de vista previa no sirve aquí. ⚠️ La API comprueba
+  este campo con una regla llamada `url_on_my_domain` cuyo significado exacto
+  no está documentado — si lo rechaza, el vendedor pone la página de venta en
+  el backoffice.
+
+El porcentaje es sobre el NETO — después del IVA y de la tarifa de
+Digistore24 —, así que nunca lo conviertas en «ganas 14,70 €» en una página.
+Un cambio se aplica a los afiliados que se unen después; los existentes
+conservan su comisión hasta que se cambie para ellos. Las colaboraciones solo
+existen para productos **aprobados** (**`ds24-golive`**).
+
+### Upsells — un segundo pedido, configurado a mano
+
+Un upsell es una oferta en una página propia, justo después de la primera
+compra y antes de la página de agradecimiento. Nada de esto es una llamada a
+la API:
+
+- El flujo se monta en el **Conversion Cockpit del primer producto**
+  (*My products → ⋯ → Go to Conversion Cockpit*). El producto del upsell es
+  un producto normal de tu lista de precios, sincronizado como los demás.
+- 🚨 **Es un pedido aparte con su propio `order_id`** y su propia IPN —
+  **`ds24-ipn`**, Paso 4. El acceso no necesita más código que el que construye
+  esa skill.
+- **La página del upsell es una página de la app**, pública, con dos piezas de
+  código del cockpit: una línea de JavaScript en su head (añade el id de sesión
+  que el upsell necesita) y el botón de compra de upsell de Digistore24 o tus
+  propios dos botones con la *Buy URL* / *Do not buy URL*. Una
+  Content-Security-Policy tiene que permitir ese script y ese frame. Para
+  compradores en la UE la página debe mostrar junto al botón el producto, su
+  precio y plan de pago y las condiciones, y no debe sugerir que la primera
+  compra no ha terminado.
+- **Después del flujo**, Digistore24 muestra su propia página de confirmación
+  salvo que *Settings → After the upsell flow, direct buyers to… → a custom
+  URL* del cockpit apunte de vuelta a la página de agradecimiento de la app.
+- Un producto que se vende **solo** como upsell recibe en el backoffice el
+  límite de venta «can ONLY be bought … as an upsell» — y entonces no debe
+  tener un botón de compra propio en la app, porque Digistore24 rechaza ese
+  checkout.
+- **Un flujo por idioma**: el flujo cuelga del primer producto, y hay un
+  primer producto por idioma.
 
 ## Paso 3b — retira lo que ya no se ofrece
 

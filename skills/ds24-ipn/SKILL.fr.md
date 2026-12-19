@@ -126,7 +126,7 @@ ceci dans `supabase/config.toml` :
 verify_jwt = false
 ```
 
-## Étape 4 — les cinq invariants qui n'apparaissent pas dans le switch
+## Étape 4 — les invariants qui n'apparaissent pas dans le switch
 
 Notez-les dans les notes de l'app elle-même, car ils sont invisibles à la
 relecture :
@@ -140,6 +140,16 @@ relecture :
   rouvrir. Les livraisons n'arrivent pas dans l'ordre : un `on_payment` renvoyé
   peut arriver *après* le remboursement. Vérifiez l'état stocké avant même de
   regarder le nom de l'événement.
+- **Un upsell est sa PROPRE commande, avec son propre `order_id`.** Un upsell
+  ou un order bump acheté juste après le premier achat est facturé à part : son
+  propre `order_id` (observé sur un vrai achat test : le numéro de la première
+  commande suivi d'un chiffre — ne vous fiez qu'au fait qu'il est différent),
+  son propre `on_payment`, résolu comme tout achat par son `product_id`, et
+  remboursé séparément. « L'upsell réutilise l'order id et écrase le premier
+  achat » n'est donc pas un bug à corriger — un agent qui le signale a appliqué
+  les règles d'une commande à deux. L'accès ne demande pas d'autre code que
+  celui que construit ce skill ; mettre le flux en place, c'est
+  **`ds24-products`**, *Upsells*.
 - **Un produit que vous ne connaissez pas n'accorde rien.** La connexion IPN
   est enregistrée avec une liste `product_ids`, et `all` — tout le compte
   vendeur — est un réglage courant (voir **`ds24-products`**). Des événements

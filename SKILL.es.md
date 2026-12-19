@@ -69,7 +69,7 @@ por uno, con «firma inválida».
 | Skill | Cuándo leerla |
 |---|---|
 | **`ds24-billing`** | **siempre la primera** — averigua qué hay ya y arranca la que corresponde |
-| `ds24-products` | la clave de API, crear productos, registrar la conexión IPN |
+| `ds24-products` | la clave de API, crear productos (tipo, imagen, comisión de afiliados, upsells), registrar la conexión IPN |
 | `ds24-ipn` | el webhook: firma, eventos, idempotencia — y cómo demostrarlo |
 | `ds24-entitlements` | convertir un pedido pagado en «puede usar el producto» |
 | `ds24-checkout` | el enlace de compra, seleccionar el plan de pago del producto, la página de agradecimiento |

@@ -1,6 +1,6 @@
 ---
 name: ds24-products
-description: Use when connecting an app to a Digistore24 account for the first time — getting the API key in, creating the products to sell, registering the IPN webhook connection, and requesting marketplace approval. Use it whenever the user mentions a Digistore24 API key, "connect Digistore", creating products or plans, registering an IPN URL, or asks why Digistore24 never calls their webhook.
+description: Use when connecting an app to a Digistore24 account for the first time — getting the API key in, creating the products to sell, registering the IPN webhook connection, and requesting marketplace approval. Use it whenever the user mentions a Digistore24 API key, "connect Digistore", creating products or plans, registering an IPN URL, or asks why Digistore24 never calls their webhook — and for an upsell after the purchase, an affiliate commission, or the product type and picture the order form shows.
 ---
 
 # Connecting the app to Digistore24
@@ -143,8 +143,8 @@ changing it after the first sale means new products and new approvals.
 environment** (dev / prod — staging only if it really exists). Products you
 create against a preview or development URL are test articles: give them their
 own ids in the registry, mark them visibly in the product name (`"Pro [DEV]"`
-— the Digistore24 API has no tag field, the name is what a human sees in the
-backoffice), and leave the live products' names clean. One set must never
+— the name is what the buyer and anybody in the backoffice sees; the tag in
+Step 3 is for filtering), and leave the live products' names clean. One set must never
 claim the other's products — see the idempotency note below. A vendor who
 only ever syncs against the live domain has one set, and that is fine.
 
@@ -314,6 +314,78 @@ after that have ids on file and create nothing, so this is one question at one
 moment, not a prompt anybody learns to click through. If some entries are drafts
 rather than offers, give your list a flag that keeps them out of the sync
 instead of asking the user to delete text they still want.
+
+### What the order form shows — product type and picture
+
+Two things on the buyer's order form are Digistore24's unless you say
+otherwise, and both have surprised vendors:
+
+- **The product type.** A product created without `data[product_type_id]`
+  gets Digistore24's default — "Kurse oder Webinare" (courses or webinars) —
+  whether it sells a course, a software subscription or a credit pack. Let the
+  price list name the type id, and send it only when it does.
+- **The picture.** `data[image_url]` (https) is applied **only where the
+  account may use image URLs**; elsewhere Digistore24 drops it without a word
+  and `updateProduct` still answers success. A picture uploaded to the
+  backoffice's image library always works: `data[image_id]`.
+
+**Send neither unless the price list names it**, so a type or a picture the
+vendor chose in the backoffice survives every later sync. And say in the
+sync's output which offers have no type, or only an image URL — nothing else
+ever will.
+
+### Partners — the commission is 0 % unless you send it
+
+Affiliates promote a product with their own link (the *promolink*,
+`https://www.checkout-ds24.com/redir/<product id>/<their id>/`) and Digistore24
+pays them a share of each sale they brought. Three facts from the API decide
+what your sync must do:
+
+- 🚨 **`createProduct` defaults `affiliate_commission` to 0.** A product your
+  sync creates pays partners nothing, and nothing reports it. If the vendor
+  wants partners, keep the rate in the price list
+  (`affiliate: { commissionPercent: 30 }`) and send `data[affiliate_commission]`
+  on create AND update — one place authors it, like the price.
+- **`data[is_affiliation_auto_accepted]` exists on `createProduct` ONLY** —
+  `updateProduct` does not take it. For a product that already exists, say so
+  and point the vendor at *Affiliates & partners → Quick setup*.
+- **The promolink leads to the SALES PAGE stored on the product**
+  (`data[salespage_url]`). Without one, the partner's visitor lands on the bare
+  order form. Send the app's own public https home page; a local or preview
+  address is no use here. ⚠️ The API checks this field with a rule named
+  `url_on_my_domain` whose exact meaning is not documented — if it refuses,
+  the vendor sets the sales page in the backoffice.
+
+The percentage is of the NET — after VAT and Digistore24's fee — so never turn
+it into "you earn 14.70 €" on a page. A change applies to partners who join
+afterwards; existing ones keep their rate until it is changed for them.
+Partnerships exist only for **approved** products (**`ds24-golive`**).
+
+### Upsells — a second order, set up by hand
+
+An upsell is an offer on a page of its own, straight after the first purchase
+and before the thank-you page. Nothing about it is an API call:
+
+- The flow is built in the **Conversion Cockpit of the first product**
+  (*My products → ⋯ → Go to Conversion Cockpit*). The upsell product is an
+  ordinary product of your price list, synced like every other.
+- 🚨 **It is a separate order with its own `order_id`** and its own IPN —
+  **`ds24-ipn`**, Step 4. Access needs no code beyond what that skill builds.
+- **The upsell page is a page of the app**, public, carrying two pieces of code
+  from the cockpit: a JavaScript line in its head (it adds the session id the
+  upsell needs) and either Digistore24's upsell buy button or your own two
+  buttons with the *Buy URL* / *Do not buy URL*. A Content-Security-Policy has
+  to allow that script and frame. For buyers in the EU the page must show the
+  product, its price and payment plan and the terms next to the button, and
+  must not suggest the first purchase is unfinished.
+- **After the flow**, Digistore24 shows its own confirmation page unless the
+  cockpit's *Settings → After the upsell flow, direct buyers to… → a custom
+  URL* points back at the app's thank-you page.
+- A product sold **only** as an upsell gets the sales limit "can ONLY be bought
+  … as an upsell" in the backoffice — and then must not get a buy button of
+  its own in the app, because Digistore24 refuses that checkout.
+- **One flow per language**: the flow hangs on the first product, and that is
+  one product per language.
 
 ## Step 3b — remove what is no longer offered
 

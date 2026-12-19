@@ -71,7 +71,7 @@ refuse chaque paiement réel pour « signature invalide ».
 | Skill | À lire quand |
 |---|---|
 | **`ds24-billing`** | **toujours en premier** — elle établit ce qui existe et lance la bonne |
-| `ds24-products` | la clé d'API, la création des produits, l'enregistrement de la connexion IPN |
+| `ds24-products` | la clé d'API, la création des produits (type, image, commission d'affiliation, upsells), l'enregistrement de la connexion IPN |
 | `ds24-ipn` | le webhook : signature, événements, idempotence — et comment le prouver |
 | `ds24-entitlements` | faire d'une commande payée un « peut utiliser le produit » |
 | `ds24-checkout` | le lien d'achat, la sélection du plan de paiement du produit, la page de remerciement |

@@ -133,7 +133,7 @@ invoquez le point d'entrée par son nom, `ds24-billing`.
 | Skill | Ce qu'elle fait |
 |---|---|
 | **`ds24-billing`** | le point d'entrée : établit ce qui existe déjà et lance la skill qui convient ensuite |
-| **`ds24-products`** | la clé d'API, la création des produits, l'enregistrement de la connexion IPN, l'approbation |
+| **`ds24-products`** | la clé d'API, la création des produits (type, image, commission d'affiliation, upsells), l'enregistrement de la connexion IPN, l'approbation |
 | **`ds24-ipn`** | le webhook : signature, événements, idempotence — **et comment le prouver** |
 | **`ds24-checkout`** | le lien d'achat, la sélection du plan de paiement du produit, l'identité de l'acheteur transportée jusqu'au bout |
 | **`ds24-entitlements`** | l'enregistrement d'accès et l'unique fonction que l'app interroge |

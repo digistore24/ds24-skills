@@ -121,7 +121,7 @@ desbloquea nada — sin ningún error visible en ninguna parte de la app. Ponlo 
 verify_jwt = false
 ```
 
-## Paso 4 — las cinco invariantes que no están en el switch
+## Paso 4 — las invariantes que no están en el switch
 
 Anótalas en las notas de la propia app, porque en una revisión de código son
 invisibles:
@@ -135,6 +135,16 @@ invisibles:
   entrega no sigue ningún orden, así que un `on_payment` reenviado puede llegar
   *después* del reembolso. Decide a partir del estado guardado antes de mirar el
   nombre del evento.
+- **Un upsell es su PROPIO pedido, con su propio `order_id`.** Un upsell o un
+  order bump comprado justo después de la primera compra se factura aparte: su
+  propio `order_id` (visto en una compra de prueba real: el número del primer
+  pedido con una cifra añadida — fíate solo de que es distinto), su propio
+  `on_payment`, resuelto como cualquier compra por su `product_id`, y se
+  reembolsa por separado. Así que «el upsell reutiliza el order id y sobrescribe
+  la primera compra» no es un fallo que corregir — un agente que lo señala como fallo ha
+  aplicado las reglas de un pedido a dos. El acceso no necesita más código que
+  el que construye esta skill; para montar el flujo, ver **`ds24-products`**,
+  *Upsells*.
 - **Un producto que no conoces no concede nada.** La conexión IPN se registra
   con una lista `product_ids`, y `all` — la cuenta entera del vendedor — es una
   configuración normal (ver **`ds24-products`**). Así que a tu endpoint pueden
