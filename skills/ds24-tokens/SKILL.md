@@ -161,8 +161,9 @@ Five boundaries:
 1. Buy a credit package with a test purchase (cookie, or in development the
    testpay parameter — **`ds24-checkout`**, Step 4a) → balance credited **once**.
 2. Send the same IPN again by hand → balance **unchanged**. (The verifier in
-   **`ds24-ipn`** replays an event for exactly this reason, but it cannot see
-   your balance — check this one by hand.)
+   **`ds24-ipn`** replays an event for exactly this reason and sees a
+   double booking if your probe returns `credits`; without that field, check it
+   by hand.)
 3. Spend down to a shortfall → the action is refused **before** the expensive
    work, and no ledger row is written.
 4. Refund the package → the credits come back out, the way you decided in

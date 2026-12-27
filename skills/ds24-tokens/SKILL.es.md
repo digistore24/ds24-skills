@@ -174,8 +174,9 @@ Cinco límites:
    desarrollo, el parámetro testpay — **`ds24-checkout`**, Paso 4a) → el saldo
    se abona **una vez**.
 2. Vuelve a enviar la misma IPN a mano → saldo **sin cambios**. (El verificador
-   de **`ds24-ipn`** reproduce un evento precisamente por esto, pero no puede
-   ver tu saldo — esta la compruebas a mano.)
+   de **`ds24-ipn`** reproduce un evento precisamente por esto y detecta el
+   abono doble si tu sondeo devuelve `credits`; sin ese campo, compruébalo a
+   mano.)
 3. Consume hasta que el saldo no alcance → la acción se rechaza **antes** del
    trabajo caro y no se escribe ninguna fila en el libro mayor.
 4. Reembolsa el paquete → los créditos se retiran, tal como decidiste en el

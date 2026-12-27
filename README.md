@@ -15,7 +15,7 @@ The English file is the source; the translations follow it.
 This is not a template and not a library. It is the part of a payment
 integration that an agent cannot guess — the signature algorithm, the event
 semantics, the failure modes — plus **frozen test vectors and a specification of
-what has to be proven**, so the result gets demonstrated rather than asserted.
+what has to be proven**, so the result gets checked rather than asserted.
 
 ---
 
@@ -31,21 +31,23 @@ Add Digistore24 billing to this app.
 ```
 
 It works out what it is running in and takes it from there — installing the
-skills itself where it has a shell, and telling you the two clicks where it has
+skills itself where it has a shell, and telling you where to click where it has
 not. Everything below is the same thing done by hand.
 
 **Neither Lovable nor Manus needs git or a terminal from you.** Pick your row.
 
 ### Lovable — paste one address
 
-*Skills → Add → Import from GitHub*, and paste:
+*Workspace settings → Skills*, open the menu next to **Add skill**, choose
+*Import skills → GitHub*, and paste:
 
 ```
 https://github.com/digistore24/ds24-skills
 ```
 
 That is the whole installation, and it brings **all eight** — no download, no
-unpacking, nothing installed on your machine.
+unpacking, nothing installed on your machine. Lovable lets workspace admins and
+owners do this, nobody else.
 
 Lovable imports one skill per address, so what arrives is the pack's own
 [`SKILL.md`](SKILL.md): the door. It carries the other eight as bundled files,
@@ -154,9 +156,9 @@ Text cannot guarantee that an agent built the signature check correctly, and
 [`verification.md`](skills/ds24-ipn/references/verification.md) — and the agent
 builds the check in whatever runs on its platform.
 
-**The part that may not be improvised** is the eight frozen vectors in
-[`vectors.json`](skills/ds24-ipn/scripts/vectors.json). Any implementation has to
-reproduce them exactly, and nobody may recompute them with their own code:
+**The part that may not be improvised** is the set of frozen vectors in
+[`vectors.json`](skills/ds24-ipn/scripts/vectors.json). Any implementation has
+to reproduce them exactly, and nobody may recompute them with their own code:
 
 > The bug they catch — signing with uppercased field names — produces an
 > implementation that agrees with itself perfectly and rejects **every real
@@ -178,17 +180,18 @@ node .agents/skills/ds24-ipn/scripts/verify-ipn.mjs \
   --probe https://your-app.example.com/api/ds24-selftest --probe-token "$SECRET"
 ```
 
-**Lovable has no shell.** Bundled files travel with a skill there, but the
-platform reads them rather than executing them — so the skill has the agent
+**On Lovable, do not count on running it.** Bundled files travel with a skill
+there, but Lovable documents no way to run them — so the skill has the agent
 write the equivalent as a test *inside the app* instead. That turns out simpler:
 a test with database access reads the access record directly and needs no probe
-endpoint. Or run the script above from your own machine against the deployed URL.
+endpoint. Or run the script above from your own machine against the deployed
+URL.
 
-Either way, this is what gets proven:
+Either way, these are the cases to check:
 
 | Case | Must |
 |---|---|
-| **all eight vectors** | **be reproduced exactly** — checked first, before anything else |
+| **every frozen vector** | **be reproduced exactly** — checked first, before anything else |
 | correctly signed `on_payment` | be accepted, access granted |
 | one flipped byte in the signature | be rejected |
 | no signature, or no passphrase | be rejected (fail closed) |
@@ -201,8 +204,10 @@ Either way, this is what gets proven:
 
 The `--probe` above is what the access half needs when checking from outside: a
 small, token-protected endpoint answering `{"access": true|false}` for an
-`order_id`, deleted again once the run is green. Leave it out and those rows are
-reported as `SKIP` — never silently counted as passes.
+`order_id` — plus `"credits"`, the number booked for that order, if you sell
+credits: without it a double booking stays unseen and is reported as `SKIP` —
+deleted again once the run is green. Leave it out and those rows are reported as
+`SKIP` — never silently counted as passes.
 
 To check the shipped signature modules on their own, where a shell exists:
 
@@ -252,9 +257,13 @@ npx skills add https://github.com/digistore24/ds24-skills/tree/main/skills
 ## What this is not
 
 - **It is not an app.** No authentication, no user table, no UI. Your agent
-  builds those; these skills make the money part correct.
-- **The verification covers the money path**, not whether every page of your app
-  checks permissions.
+  builds those; these skills guide it through the money part.
+- **The verification covers the cases listed above**, not every case there is
+  and not whether every page of your app checks permissions. Make a real test
+  purchase and a refund before you sell.
+- **It is not a guarantee.** Your agent writes the code, and the pack comes
+  without warranty or liability, as the [MIT license](LICENSE) says.
+- **Free means the pack.** On your sales, Digistore24 charges its usual fees.
 - **It is preparation, not legal advice.** `ds24-compliance` gets the obvious
   things right and names what a lawyer should see.
 

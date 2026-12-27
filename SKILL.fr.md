@@ -10,10 +10,10 @@ description: À utiliser dès qu'une app doit encaisser via Digistore24 — un c
 
 Digistore24 est le marchand officiel (merchant of record) : c'est lui qui tient
 le checkout, encaisse l'argent, gère la TVA et les remboursements, puis informe
-votre app de ce qui s'est passé par un webhook signé. Ce pack rassemble la partie
-de tout cela qu'un agent ne peut pas deviner — l'algorithme de signature, la
-sémantique des événements, les modes de défaillance, et des vecteurs de test
-figés qui prouvent le résultat.
+votre app de ce qui s'est passé par un webhook signé. Ce pack rassemble la
+partie de tout cela qu'un agent ne peut pas deviner — l'algorithme de signature,
+la sémantique des événements, les modes de défaillance, et des vecteurs de test
+figés qui servent à vérifier la signature.
 
 **Ce fichier est la porte, pas le manuel.** Il dit ce que contient le pack et
 comment le lire. Le fonctionnement de Digistore24 n'a rien à faire sur cette
@@ -86,7 +86,7 @@ remerciement n'est qu'une URL que n'importe qui peut ouvrir. Seule l'IPN dont
 vous avez vérifié la signature peut accorder quoi que ce soit.
 
 **Prouvez-le, ne l'annoncez pas.** Chaque skill se termine par quelque chose qui
-s'exécute. Les huit vecteurs figés de `skills/ds24-ipn/scripts/vectors.json` ne
+s'exécute. Les vecteurs figés de `skills/ds24-ipn/scripts/vectors.json` ne
 doivent jamais être recalculés avec votre propre code : le bug qu'ils détectent
 produit une implémentation en accord total avec elle-même, qui rejette chaque
 paiement réel — un test écrit à partir du même malentendu ne fait donc que

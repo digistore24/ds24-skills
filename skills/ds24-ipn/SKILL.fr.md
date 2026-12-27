@@ -1,7 +1,7 @@
 ---
 name: ds24-ipn
 language: fr
-description: À utiliser pour construire ou corriger le webhook IPN de Digistore24 — l'endpoint qui reçoit les événements de paiement et les transforme en accès. Couvre la vérification de la signature SHA512, la correspondance entre événement et accès, l'idempotence, et un script de vérification qui prouve que l'endpoint est correct. À utiliser dès que l'utilisateur mentionne l'IPN de Digistore24, un webhook de paiement, « signature invalide », des achats qui ne débloquent rien, des remboursements qui ne révoquent pas l'accès, ou un abonnement résilié qui a perdu l'accès trop tôt.
+description: À utiliser pour construire ou corriger le webhook IPN de Digistore24 — l'endpoint qui reçoit les événements de paiement et les transforme en accès. Couvre la vérification de la signature SHA512, la correspondance entre événement et accès, l'idempotence, et un script de vérification qui contrôle l'endpoint. À utiliser dès que l'utilisateur mentionne l'IPN de Digistore24, un webhook de paiement, « signature invalide », des achats qui ne débloquent rien, des remboursements qui ne révoquent pas l'accès, ou un abonnement résilié qui a perdu l'accès trop tôt.
 ---
 
 > **Français** · Original en anglais — [`SKILL.md`](SKILL.md) · [Español](SKILL.es.md)
@@ -17,7 +17,7 @@ déverrouillent votre produit, ou des gens qui ont payé perdent leur accès.
 Vous la construisez dans la stack que l'utilisateur a déjà, quelle qu'elle
 soit. Cette skill ne présuppose ni Next.js, ni Supabase, ni Python, ni rien
 d'autre : elle vous donne le protocole, un adaptateur pour votre runtime et un
-script qui prouve le résultat.
+script qui vérifie le résultat.
 
 ## Étape 0 — est-ce déjà là ?
 
@@ -192,7 +192,7 @@ relecture :
   L'acheteur peut écrire `custom` lui-même — il suffit de l'ajouter à un lien
   ordinaire vers le formulaire de commande —, donc croire le nom permettrait
   d'acheter l'autre produit le moins cher du vendeur en nommant votre offre la
-  plus chère. Seule exception : le produit nommé n'a encore aucun id dans votre
+  plus chère. Seule exception : le produit nommé n'a encore aucun id dans votre
   registre, parce qu'il n'a jamais été synchronisé. Un achat sans aucun `custom`
   doit encore se résoudre par `product_id` seul.
 
@@ -215,13 +215,13 @@ node scripts/verify-ipn.mjs \
   --probe https://<l'app>/api/ds24-selftest --probe-token "$SECRET"
 ```
 
-**Lovable n'en a pas.** Les skills y arrivent avec leurs fichiers embarqués,
-mais la plateforme les lit sans les exécuter — sur Lovable, ce script est donc
-une documentation, pas un outil. Écrivez l'équivalent sous forme de **test à
-l'intérieur de l'app** (un test Deno sur Lovable Cloud), ce qui correspond à la
-forme B dans `verification.fr.md`. C'est même plus simple : un test qui a
-accès à la base de données lit l'enregistrement d'accès directement et n'a
-besoin d'aucun endpoint de sonde.
+**Sur Lovable, n'y comptez pas.** Les skills y arrivent avec leurs fichiers
+embarqués, mais Lovable ne documente aucun moyen de les exécuter — considérez
+donc ce script comme de la documentation. Écrivez l'équivalent sous forme de
+**test à l'intérieur de l'app** (un test Deno sur Lovable Cloud), ce qui
+correspond à la forme B dans `verification.fr.md`. C'est même plus simple : un
+test qui a accès à la base de données lit l'enregistrement d'accès directement
+et n'a besoin d'aucun endpoint de sonde.
 
 **Une règle vaut dans les deux cas, et c'est tout l'enjeu :**
 
@@ -236,12 +236,14 @@ Si vous construisez la vérification vous-même, cette comparaison est la
 première chose qu'elle fait.
 
 **Rapportez ce que l'exécution a dit**, y compris ce qu'elle n'a pas couvert.
-Une exécution qui a sauté la moitié « accès » a prouvé la signature et rien de
-la sémantique — dites-le, au lieu de la déclarer au vert.
+Une exécution qui a sauté la moitié « accès » a vérifié la signature et rien de
+la sémantique — dites-le, au lieu de la déclarer au vert. Si l'app vend des
+crédits, faites aussi renvoyer `credits` par la sonde : sans ce champ, un
+paiement crédité deux fois est rapporté comme `SKIP`.
 
 ### Quand aucune IPN n'arrive du tout, ce script ne peut rien
 
-Il prouve ce que votre endpoint fait d'un payload. Un paiement qui ne l'a jamais
+Il montre ce que votre endpoint fait d'un payload. Un paiement qui ne l'a jamais
 atteint ne laisse rien à vérifier ; la question porte alors sur la *connexion*,
 pas sur le code. Demandez à Digistore24 ce qu'il connaît de cette commande :
 

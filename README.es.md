@@ -32,21 +32,23 @@ Añade facturación de Digistore24 a esta app.
 
 El agente averigua en qué entorno está corriendo y se ocupa del resto: donde
 tiene una shell, instala las skills por su cuenta; donde no la tiene, te dice
-los dos clics que hacen falta. Todo lo que sigue es lo mismo, hecho a mano.
+dónde hacer clic. Todo lo que sigue es lo mismo, hecho a mano.
 
 **Con Lovable y con Manus no necesitas ni git ni un terminal.** Busca tu
 plataforma.
 
 ### Lovable — pega una sola dirección
 
-*Skills → Add → Import from GitHub*, y pega:
+*Workspace settings → Skills*, abre el menú junto a **Add skill**, elige
+*Import skills → GitHub* y pega:
 
 ```
 https://github.com/digistore24/ds24-skills
 ```
 
-Eso es toda la instalación, y trae **las ocho** — sin descargar nada, sin
-descomprimir nada, sin instalar nada en tu máquina.
+En Lovable, esto solo pueden hacerlo los administradores y propietarios del
+workspace. Esa es toda la instalación, y trae **las ocho** — sin descargar nada,
+sin descomprimir nada, sin instalar nada en tu máquina.
 
 Lovable importa una skill por dirección, así que lo que llega es el
 [`SKILL.md`](SKILL.es.md) del propio pack: la puerta. Lleva las otras ocho como
@@ -159,7 +161,7 @@ eso el pack incluye una **especificación de lo que hay que demostrar** —
 [`verification.es.md`](skills/ds24-ipn/references/verification.es.md) — y el
 agente construye la comprobación con lo que corra en su plataforma.
 
-**La parte que no se puede improvisar** son los ocho vectores congelados de
+**La parte que no se puede improvisar** son los vectores congelados de
 [`vectors.json`](skills/ds24-ipn/scripts/vectors.json). Cualquier implementación
 tiene que reproducirlos exactamente, y nadie puede recalcularlos con su propio
 código:
@@ -186,18 +188,19 @@ node .agents/skills/ds24-ipn/scripts/verify-ipn.mjs \
   --probe https://your-app.example.com/api/ds24-selftest --probe-token "$SECRET"
 ```
 
-**Lovable no tiene shell.** Allí los archivos incluidos viajan con la skill,
-pero la plataforma los lee en lugar de ejecutarlos — así que la skill hace que
-el agente escriba el equivalente como una prueba *dentro de la app*. Y resulta
-incluso más sencillo: una prueba con acceso a la base de datos lee el registro
-de acceso directamente y no necesita ningún endpoint de sondeo. O ejecuta el
-script de arriba desde tu propia máquina contra la URL desplegada.
+**En Lovable, no cuentes con poder ejecutarlo.** Allí los archivos incluidos
+viajan con la skill, pero Lovable no documenta ninguna forma de ejecutarlos —
+así que la skill hace que el agente escriba el equivalente como una prueba
+*dentro de la app*. Y resulta incluso más sencillo: una prueba con acceso a la
+base de datos lee el registro de acceso directamente y no necesita ningún
+endpoint de sondeo. O ejecuta el script de arriba desde tu propia máquina contra
+la URL desplegada.
 
-En cualquier caso, esto es lo que se demuestra:
+De un modo u otro, estos son los casos que hay que comprobar:
 
 | Caso | Debe |
 |---|---|
-| **los ocho vectores** | **reproducirse exactamente** — es lo primero que se comprueba, antes que nada |
+| **cada vector congelado** | **reproducirse exactamente** — es lo primero que se comprueba, antes que nada |
 | `on_payment` firmado correctamente | ser aceptado, con el acceso concedido |
 | un byte alterado en la firma | ser rechazado |
 | sin firma, o sin passphrase | ser rechazado — rechazo por defecto (*fail closed*) |
@@ -210,9 +213,11 @@ En cualquier caso, esto es lo que se demuestra:
 
 El `--probe` de arriba es lo que necesita la parte de acceso cuando se comprueba
 desde fuera: un endpoint pequeño, protegido por token, que responde
-`{"access": true|false}` para un `order_id` y que se borra en cuanto la
-ejecución sale en verde. Si lo dejas fuera, esas filas se marcan como `SKIP` —
-nunca se cuentan en silencio como superadas.
+`{"access": true|false}` para un `order_id` y que se borra en cuanto la ejecución
+sale en verde. Si vendes créditos, devuelve además `"credits"`, los créditos
+abonados por ese pedido: sin ese campo, un abono doble no se ve y se marca como
+`SKIP`. Si prescindes del endpoint, esas filas se marcan como `SKIP` — nunca se
+cuentan en silencio como superadas.
 
 Para comprobar por separado los módulos de firma incluidos, donde haya una
 shell:
@@ -264,10 +269,15 @@ npx skills add https://github.com/digistore24/ds24-skills/tree/main/skills
 ## Qué no es esto
 
 - **No es una app.** Sin autenticación, sin tabla de usuarios, sin UI. Eso lo
-  construye tu agente; estas skills se ocupan de que la parte del dinero esté
-  bien hecha.
-- **La verificación cubre el circuito del dinero**, no si cada página de tu app
-  comprueba los permisos.
+  construye tu agente; estas skills lo guían en la parte del dinero.
+- **La verificación cubre los casos de la tabla de arriba**, no todos los
+  posibles, y tampoco si cada página de tu app comprueba los permisos. Haz una
+  compra de prueba real y un reembolso antes de vender.
+- **No es una garantía.** El código lo escribe tu agente, y el pack se entrega
+  sin garantía y sin asumir responsabilidad alguna, como dice la
+  [licencia MIT](LICENSE).
+- **Lo gratuito es el pack.** Por tus ventas, Digistore24 cobra sus tarifas
+  habituales.
 - **Es preparación, no asesoramiento jurídico.** `ds24-compliance` deja bien lo
   evidente y señala lo que debería revisar un abogado.
 

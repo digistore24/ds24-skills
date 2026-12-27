@@ -61,9 +61,9 @@ Construye el payload firmado, llama al handler (o hace POST a la URL local) y
 después **mira directamente en la base de datos**.
 
 **Úsala donde no haya shell** — el caso que importa es Lovable: allí las skills
-llegan con sus archivos incluidos, pero la plataforma los lee como material de
-consulta, no los ejecuta. Lo que el agente construya *dentro de la app*, en
-cambio, se ejecuta sin problema.
+llegan con sus archivos incluidos, pero Lovable no documenta ninguna forma de
+ejecutarlos. Lo que el agente construya *dentro de la app*, en cambio, se ejecuta
+sin problema.
 
 **La ventaja que nadie espera:** no hace falta ningún endpoint de sondeo. La
 prueba ya tiene acceso a la base de datos, así que lee el registro de acceso
@@ -78,8 +78,10 @@ una vez, aunque tengas que hacerlo desde tu propia máquina.
 
 ## Qué hay que demostrar
 
-Las dos formas comprueban lo mismo. Lo que no esté en esta lista es un extra;
-lo que falte de ella es un agujero.
+Las dos formas comprueban lo mismo. Una ejecución en verde cubre estos casos, no
+todos los posibles; después, `ds24-golive` añade una compra de prueba real y un
+reembolso. Lo que no esté en esta lista es un extra; lo que falte de ella es un
+agujero.
 
 **La firma**
 
@@ -117,8 +119,14 @@ Para comprobar desde fuera la mitad «acceso», la app tiene que responder a una
 sola pregunta. Construye un endpoint pequeño que reciba un `order_id` y devuelva
 
 ```json
-{ "access": true, "suspended": false }
+{ "access": true, "suspended": false, "credits": 100 }
 ```
+
+`credits` son los créditos abonados por este pedido, o `null` si la app no vende
+créditos. Es la única forma de ver desde fuera que un evento repetido se acreditó
+dos veces; si falta el campo, esa comprobación se marca como `SKIP`.
+Ejecútalo con `--product-id` y un producto que abone créditos; si no, no hay nada
+que pueda duplicarse.
 
 Tres reglas:
 
@@ -133,8 +141,8 @@ La forma B no necesita nada de esto.
 ## El informe
 
 **Di qué quedó sin comprobar.** Una ejecución que se saltó la mitad «acceso»
-porque no había sondeo no está en verde: es una firma demostrada y una
-semántica sin demostrar. `verify-ipn.mjs` imprime `SKIP` justo por eso y nunca
+porque no había sondeo no está en verde: es una firma comprobada y una semántica
+sin comprobar. `verify-ipn.mjs` imprime `SKIP` justo por eso y nunca
 lo cuenta como aprobado; lo que construyas debería hacer lo mismo.
 
 Y cuenta lo que la ejecución dijo de verdad, no que la ejecutaste.

@@ -58,7 +58,7 @@ If `ds24-ipn` is not installed, install it — this step cannot be done properly
 without what it says.
 
 Green, with **no skips**, or it is not ready. A run with skipped access checks
-means the signature is proven and the semantics are not — say that plainly
+means the signature is checked and the semantics are not — say that plainly
 rather than calling it green.
 
 Delete the probe endpoint once this passes.

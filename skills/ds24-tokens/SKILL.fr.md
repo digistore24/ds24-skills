@@ -69,9 +69,9 @@ Trois points à ne pas rater :
   le solde a déjà été consommé : passer en négatif est honnête, refuser est
   défendable, ignorer le cas en silence n'est ni l'un ni l'autre. Consignez
   votre choix par écrit. Retrouvez le compte grâce au crédit enregistré pour cet
-  `order_id`, jamais grâce au payload du remboursement : il ne porte en général
+  `order_id`, jamais grâce au payload du remboursement : il ne porte en général
   aucun `custom`. Et si votre journal a une clé unique sur la commande, ajoutez-y
-  le type d'écriture : sur la commande seule, elle refuse la ligne de
+  le type d'écriture : sur la commande seule, elle refuse la ligne de
   remboursement comme doublon.
 
 ## Étape 3 — consommer : vérifier, travailler, facturer — dans cet ordre
@@ -180,8 +180,9 @@ Cinq limites :
    développement le paramètre testpay — **`ds24-checkout`**, Étape 4a) → solde
    crédité **une fois**.
 2. Renvoyez la même IPN à la main → solde **inchangé**. (Le vérificateur de
-   **`ds24-ipn`** rejoue un événement précisément pour cette raison, mais il ne
-   voit pas votre solde : celui-ci, vérifiez-le à la main.)
+   **`ds24-ipn`** rejoue un événement précisément pour cette raison et repère un
+   double crédit si votre sonde renvoie `credits` ; sans ce champ, vérifiez-le à
+   la main.)
 3. Consommez jusqu'à ce que le solde ne suffise plus → l'action est refusée
    **avant** le travail coûteux, et aucune ligne n'est écrite dans le grand
    livre.

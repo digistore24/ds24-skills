@@ -125,8 +125,8 @@ razonado no está probada.
 
 Es conocimiento, vectores de prueba congelados y una especificación de lo que
 hay que demostrar — no una aplicación. No trae autenticación, ni tabla de
-usuarios, ni una UI; la app es tuya, y estas skills se ocupan de que la parte
-del dinero esté bien hecha.
+usuarios, ni una UI; la app es tuya, y estas skills te guían en la parte del
+dinero.
 
 Si el usuario prefiere partir de un SaaS terminado y en funcionamiento, con
 todo esto ya incorporado, existe como producto aparte: la **Digistore SAAS App

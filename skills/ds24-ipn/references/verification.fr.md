@@ -64,10 +64,9 @@ construit le payload signé, appelle le handler (ou poste sur l'URL locale),
 puis **regarde directement dans la base de données**.
 
 **C'est la forme à utiliser là où il n'y a pas de shell** — et Lovable est le
-cas qui compte : les skills y arrivent avec leurs fichiers embarqués, mais la
-plateforme les lit comme de la documentation de référence, elle ne les exécute
-pas. En revanche, tout ce que l'agent construit *à l'intérieur de l'app*
-s'exécute normalement.
+cas qui compte : les skills y arrivent avec leurs fichiers embarqués, mais
+Lovable ne documente aucun moyen de les exécuter. En revanche, tout ce que
+l'agent construit *à l'intérieur de l'app* s'exécute normalement.
 
 **L'avantage auquel personne ne s'attend :** pas d'endpoint de sonde. Le test
 a déjà accès à la base de données et lit donc l'enregistrement d'accès
@@ -83,8 +82,10 @@ propre machine.
 
 ## Ce qu'il faut prouver
 
-Les deux formes vérifient les mêmes choses. Tout ce qui ne figure pas dans
-cette liste est un bonus ; tout ce qui y manque est un trou.
+Les deux formes vérifient les mêmes choses. Une exécution au vert couvre ces
+cas, pas tous les cas possibles ; `ds24-golive` la fait donc suivre d'un vrai
+achat de test et d'un remboursement. Tout ce qui ne figure pas dans cette liste
+est un bonus ; tout ce qui y manque est un trou.
 
 **La signature**
 
@@ -123,8 +124,14 @@ répondre à une seule question. Construisez un petit endpoint qui reçoit un
 `order_id` et renvoie
 
 ```json
-{ "access": true, "suspended": false }
+{ "access": true, "suspended": false, "credits": 100 }
 ```
+
+`credits` est le nombre de crédits comptabilisés pour cette commande, ou `null`
+si l'app n'en vend pas. C'est le seul moyen de voir de l'extérieur qu'un
+événement répété a été crédité deux fois ; sans ce champ, cette vérification est
+rapportée comme `SKIP`. Lancez le script avec `--product-id` et un produit qui crédite
+quelque chose, sinon il n'y a rien à doubler.
 
 Trois règles :
 
@@ -141,7 +148,7 @@ La forme B n'a besoin de rien de tout cela.
 
 **Dites ce qui n'a pas été vérifié.** Une exécution qui a sauté la moitié
 « accès » faute de sonde n'est pas une exécution au vert : c'est une signature
-prouvée et une sémantique qui ne l'est pas. `verify-ipn.mjs` affiche `SKIP`
+vérifiée et une sémantique qui ne l'est pas. `verify-ipn.mjs` affiche `SKIP`
 précisément pour cette raison et ne le compte jamais comme une réussite ; ce
 que vous construisez devrait faire de même.
 

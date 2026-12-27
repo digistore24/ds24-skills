@@ -8,8 +8,8 @@ description: Use when an app has to take money through Digistore24 — a checkou
 Digistore24 is the merchant of record: it runs the checkout, takes the money,
 handles VAT and refunds, and tells your app what happened through a signed
 webhook. This pack is the part of that an agent cannot guess — the signature
-algorithm, the event semantics, the failure modes, and frozen test vectors that
-prove the result.
+algorithm, the event semantics, the failure modes, and frozen test vectors to
+check the signature against.
 
 **This file is the door, not the manual.** It says what is here and how to read
 it. Nothing about how Digistore24 works belongs on this page — that is in the
@@ -75,7 +75,7 @@ a URL anybody can open. Only the IPN, whose signature you verified, may grant
 anything.
 
 **Prove it, do not report it.** Every skill ends with something that can be run.
-The eight frozen vectors in `skills/ds24-ipn/scripts/vectors.json` may never be
+The frozen vectors in `skills/ds24-ipn/scripts/vectors.json` may never be
 recomputed with your own code — the bug they catch produces an implementation
 that agrees with itself perfectly and rejects every real payment, so a test
 written from the same misunderstanding confirms the bug. Reproduce them exactly.

@@ -1,6 +1,6 @@
 ---
 name: ds24-ipn
-description: Use when building or fixing the Digistore24 IPN webhook — the endpoint that receives payment events and turns them into access. Covers the SHA512 signature check, the event-to-access mapping, idempotency, and a verification script that proves the endpoint is correct. Use it whenever the user mentions Digistore24 IPN, a payment webhook, "signature invalid", purchases that do not unlock anything, refunds that do not revoke access, or a cancelled subscription that lost access too early.
+description: Use when building or fixing the Digistore24 IPN webhook — the endpoint that receives payment events and turns them into access. Covers the SHA512 signature check, the event-to-access mapping, idempotency, and a verification script that checks the endpoint. Use it whenever the user mentions Digistore24 IPN, a payment webhook, "signature invalid", purchases that do not unlock anything, refunds that do not revoke access, or a cancelled subscription that lost access too early.
 ---
 
 # The Digistore24 IPN endpoint
@@ -12,7 +12,7 @@ or takes access away from people who paid.
 
 You are building it into whatever stack the user already has. This skill does
 not assume Next.js, Supabase, Python or anything else — it gives you the
-protocol, an adapter for your runtime, and a script that proves the result.
+protocol, an adapter for your runtime, and a script that checks the result.
 
 ## Step 0 — is it already there?
 
@@ -190,12 +190,12 @@ node scripts/verify-ipn.mjs \
   --probe https://<the app>/api/ds24-selftest --probe-token "$SECRET"
 ```
 
-**Lovable has none.** Skills carry their bundled files there, but the platform
-reads them rather than executing them — so this script is documentation on
-Lovable, not a tool. Write the equivalent as a **test inside the app** instead
-(a Deno test on Lovable Cloud), which is shape B in `verification.md`. It comes
-out simpler: a test with database access reads the access record directly and
-needs no probe endpoint at all.
+**On Lovable, do not count on it.** Skills carry their bundled files there, but
+Lovable documents no way to run them — so treat this script as documentation.
+Write the equivalent as a **test inside the app** instead (a Deno test on
+Lovable Cloud), which is shape B in `verification.md`. It comes out simpler: a
+test with database access reads the access record directly and needs no probe
+endpoint at all.
 
 **One rule holds either way, and it is the whole point:**
 
@@ -208,14 +208,15 @@ needs no probe endpoint at all.
 If you build the check yourself, that comparison is the first thing it does.
 
 **Report what the run said**, including what it did not cover. A run that
-skipped the access half is a proven signature and unproven semantics — say so
-rather than calling it green.
+skipped the access half is a checked signature and unchecked semantics — say so
+rather than calling it green. If the app sells credits, let the probe return
+`credits` as well: without it, a payment booked twice is reported as `SKIP`.
 
 ### When no IPN arrives at all, this script cannot help
 
-It proves what your endpoint does with a payload. A payment that never reached
-it produces nothing to check, and the question is then about the *connection*,
-not the code. Ask Digistore24 what it holds for that order:
+It shows what your endpoint does with a payload. A payment that never reached it
+produces nothing to check, and the question is then about the *connection*, not
+the code. Ask Digistore24 what it holds for that order:
 
 ```
 POST https://www.digistore24.com/api/call/getPurchase/format/json

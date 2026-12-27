@@ -12,8 +12,8 @@ Digistore24 es el comerciante de registro (merchant of record): gestiona el
 checkout, cobra el dinero, se encarga del IVA y de los reembolsos, y le comunica
 a tu app lo que ha ocurrido mediante un webhook firmado. Este pack reúne la parte
 de todo eso que un agente no puede adivinar: el algoritmo de firma, la semántica
-de los eventos, los modos de fallo y unos vectores de prueba congelados que
-demuestran el resultado.
+de los eventos, los modos de fallo y unos vectores de prueba congelados para
+comprobar la firma.
 
 **Este archivo es la puerta, no el manual.** Dice qué hay aquí y cómo leerlo.
 Nada de cómo funciona Digistore24 tiene sitio en esta página: eso vive en las
@@ -84,7 +84,7 @@ agradecimiento es una URL que cualquiera puede abrir. Solo la IPN cuya firma has
 verificado puede conceder algo.
 
 **Demuéstralo, no lo afirmes.** Toda skill termina con algo que se puede
-ejecutar. Los ocho vectores congelados de `skills/ds24-ipn/scripts/vectors.json`
+ejecutar. Los vectores congelados de `skills/ds24-ipn/scripts/vectors.json`
 nunca deben recalcularse con tu propio código: el fallo que atrapan produce una
 implementación que concuerda consigo misma a la perfección y rechaza todos los
 pagos reales, así que una prueba escrita desde el mismo malentendido no hace más

@@ -61,9 +61,8 @@ calls the handler (or posts to the local URL), and then **looks straight at the
 database**.
 
 **Use this where there is no shell** — Lovable is the case that matters: skills
-travel with their bundled files there, but the platform reads them as reference
-material rather than executing them. Anything the agent builds *inside the app*
-runs fine.
+travel with their bundled files there, but Lovable documents no way to run them.
+Anything the agent builds *inside the app* runs fine.
 
 **The advantage nobody expects:** no probe endpoint. The test already has
 database access, so it reads the access record directly. Shape A needs a
@@ -77,8 +76,9 @@ means running it from your own machine.
 
 ## What has to be proven
 
-Both shapes check the same things. Anything not on this list is a bonus;
-anything missing from it is a hole.
+Both shapes check the same things. A green run covers these cases, not every
+case there is — `ds24-golive` follows it with a real test purchase and a refund.
+Anything not on this list is a bonus; anything missing from it is a hole.
 
 **The signature**
 
@@ -114,8 +114,14 @@ To check the access half from outside, the app has to answer one question. Build
 a small endpoint that takes an `order_id` and returns
 
 ```json
-{ "access": true, "suspended": false }
+{ "access": true, "suspended": false, "credits": 100 }
 ```
+
+`credits` is the number booked for this order — `null` if the app sells none. It
+is the only way to see from outside that a repeated event was booked twice;
+leave the field out and that check is reported as `SKIP`. Run it with
+`--product-id` set to a product that books credits, or there is nothing to
+double.
 
 Three rules:
 
@@ -129,7 +135,7 @@ Shape B needs none of this.
 ## Reporting
 
 **Say what was not checked.** A run that skipped the access half because no
-probe existed is not a green run — it is a proven signature and unproven
+probe existed is not a green run — it is a checked signature and unchecked
 semantics. `verify-ipn.mjs` prints `SKIP` for exactly this reason and never
 counts it as a pass; whatever you build should do the same.
 

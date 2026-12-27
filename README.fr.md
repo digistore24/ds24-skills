@@ -14,7 +14,7 @@ Ce n'est ni un modèle ni une bibliothèque. C'est la part d'une intégration de
 paiement qu'un agent ne peut pas deviner — l'algorithme de signature, la
 sémantique des événements, les modes de défaillance —, complétée par **des
 vecteurs de test figés et une spécification de ce qui doit être prouvé**, pour
-que le résultat soit démontré et non simplement affirmé.
+que le résultat soit vérifié et non simplement affirmé.
 
 ---
 
@@ -31,22 +31,24 @@ Ajoutez la facturation Digistore24 à cette app.
 
 L'agent reconnaît la plateforme sur laquelle il tourne et se charge de la
 suite : il installe les skills lui-même là où il dispose d'un shell, et vous
-indique les deux clics à faire là où il n'en a pas. Tout ce qui suit est la
-même chose, faite à la main.
+indique où cliquer là où il n'en a pas. Tout ce qui suit est la même chose,
+faite à la main.
 
 **Avec Lovable comme avec Manus, vous n'avez besoin ni de git ni d'un
 terminal.** Cherchez votre plateforme ci-dessous.
 
 ### Lovable — collez une seule adresse
 
-*Skills → Add → Import from GitHub*, puis collez :
+*Workspace settings → Skills*, ouvrez le menu à côté de **Add skill**,
+choisissez *Import skills → GitHub*, puis collez :
 
 ```
 https://github.com/digistore24/ds24-skills
 ```
 
-L'installation s'arrête là, et elle apporte **les huit skills** — rien à
-télécharger, rien à décompresser, rien d'installé sur votre machine.
+Sur Lovable, seuls les administrateurs et les propriétaires du workspace peuvent
+le faire. L'installation s'arrête là, et elle apporte **les huit skills** — rien
+à télécharger, rien à décompresser, rien d'installé sur votre machine.
 
 Lovable importe une skill par adresse ; ce qui arrive est donc le
 [`SKILL.md`](SKILL.fr.md) du pack lui-même : la porte. Elle transporte les huit
@@ -162,7 +164,7 @@ circuit de paiement. Le pack livre donc une **spécification de ce qui doit êtr
 prouvé** — [`verification.fr.md`](skills/ds24-ipn/references/verification.fr.md)
 — et l'agent construit la vérification avec ce qui s'exécute sur sa plateforme.
 
-**La partie qui ne s'improvise pas**, ce sont les huit vecteurs figés de
+**La partie qui ne s'improvise pas**, ce sont les vecteurs figés de
 [`vectors.json`](skills/ds24-ipn/scripts/vectors.json). Toute implémentation
 doit les reproduire à l'identique, et personne n'a le droit de les recalculer
 avec son propre code :
@@ -190,18 +192,19 @@ node .agents/skills/ds24-ipn/scripts/verify-ipn.mjs \
   --probe https://your-app.example.com/api/ds24-selftest --probe-token "$SECRET"
 ```
 
-**Lovable n'a pas de shell.** Les fichiers embarqués y voyagent bien avec la
-skill, mais la plateforme les lit sans les exécuter — la skill demande donc à
-l'agent d'écrire l'équivalent sous forme de test *à l'intérieur de l'app*. C'est
-même plus simple : un test qui a accès à la base de données lit l'enregistrement
-d'accès directement et n'a besoin d'aucun endpoint de sonde. Vous pouvez aussi
-lancer le script ci-dessus depuis votre propre machine contre l'URL déployée.
+**Sur Lovable, ne comptez pas pouvoir le lancer.** Les fichiers embarqués y
+voyagent bien avec la skill, mais Lovable ne documente aucun moyen de les
+exécuter — la skill demande donc à l'agent d'écrire l'équivalent sous forme de
+test *à l'intérieur de l'app*. C'est même plus simple : un test qui a accès à la
+base de données lit l'enregistrement d'accès directement et n'a besoin d'aucun
+endpoint de sonde. Vous pouvez aussi lancer le script ci-dessus depuis votre
+propre machine contre l'URL déployée.
 
-Dans les deux cas, voici ce qui est prouvé :
+Quelle que soit la méthode, voici les cas à vérifier :
 
 | Cas | Doit |
 |---|---|
-| **les huit vecteurs** | **être reproduits à l'identique** — vérifié en premier, avant tout le reste |
+| **chaque vecteur figé** | **être reproduit à l'identique** — vérifié en premier, avant tout le reste |
 | `on_payment` correctement signé | être accepté, l'accès accordé |
 | un octet inversé dans la signature | être rejeté |
 | pas de signature, ou pas de passphrase | être rejeté (refus par défaut, *fail closed*) |
@@ -215,8 +218,11 @@ Dans les deux cas, voici ce qui est prouvé :
 Le `--probe` ci-dessus est ce dont la moitié « accès » a besoin quand la
 vérification vient de l'extérieur : un petit endpoint protégé par un token, qui
 répond `{"access": true|false}` pour un `order_id` et que l'on supprime une fois
-l'exécution au vert. Sans lui, ces lignes sont rapportées comme `SKIP` — jamais
-comptées en silence comme réussies.
+l'exécution au vert. Si vous vendez des crédits, il renvoie aussi `"credits"`,
+le nombre de crédits comptabilisés pour cette commande : sans ce champ, un
+double crédit reste invisible et la ligne est rapportée comme `SKIP`. Sans
+`--probe`, toutes ces lignes sont rapportées comme `SKIP` — jamais comptées en
+silence comme réussies.
 
 Pour vérifier isolément les modules de signature livrés, là où un shell existe :
 
@@ -267,10 +273,16 @@ npx skills add https://github.com/digistore24/ds24-skills/tree/main/skills
 ## Ce que ceci n'est pas
 
 - **Ce n'est pas une app.** Pas d'authentification, pas de table utilisateurs,
-  pas d'interface. Tout cela, votre agent le construit ; ces skills font en
-  sorte que la partie argent soit juste.
-- **La vérification couvre le circuit de l'argent**, pas la question de savoir
-  si chaque page de votre app contrôle les droits.
+  pas d'interface. Tout cela, votre agent le construit ; ces skills le guident
+  dans tout ce qui touche à l'argent.
+- **La vérification couvre les cas énumérés plus haut**, pas tous les cas
+  possibles, ni la question de savoir si chaque page de votre app contrôle les
+  droits. Faites un vrai achat de test et un remboursement avant de vendre.
+- **Ce n'est pas une garantie.** C'est votre agent qui écrit le code, et le pack
+  est fourni sans garantie ni responsabilité, comme le dit la
+  [licence MIT](LICENSE).
+- **Ce qui est gratuit, c'est le pack.** Sur vos ventes, Digistore24 prélève ses
+  frais habituels.
 - **C'est une préparation, pas un conseil juridique.** `ds24-compliance` met
   les évidences en ordre et désigne ce qu'un avocat devrait examiner.
 

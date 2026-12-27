@@ -64,7 +64,7 @@ Si `ds24-ipn` no está instalada, instálala: sin lo que dice ahí, este paso no
 puede hacer bien.
 
 O sale en verde, **sin ningún salto**, o no está lista. Una ejecución que se
-saltó las comprobaciones de acceso demuestra la firma, pero no la semántica —
+saltó las comprobaciones de acceso ha comprobado la firma, pero no la semántica —
 dilo así de claro en vez de llamarla verde.
 
 Cuando esto pase, borra el endpoint de sondeo.

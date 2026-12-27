@@ -1,7 +1,7 @@
 ---
 name: ds24-ipn
 language: es
-description: Úsala cuando construyas o arregles el webhook IPN de Digistore24 — el endpoint que recibe los eventos de pago y los convierte en acceso. Cubre la comprobación de la firma SHA512, la correspondencia entre evento y acceso, la idempotencia y un script de verificación que demuestra que el endpoint es correcto. Úsala siempre que el usuario mencione la IPN de Digistore24, un webhook de pago, «firma inválida», compras que no desbloquean nada, reembolsos que no revocan el acceso o una suscripción cancelada que se quedó sin acceso antes de tiempo.
+description: Úsala cuando construyas o arregles el webhook IPN de Digistore24 — el endpoint que recibe los eventos de pago y los convierte en acceso. Cubre la comprobación de la firma SHA512, la correspondencia entre evento y acceso, la idempotencia y un script de verificación que comprueba el endpoint. Úsala siempre que el usuario mencione la IPN de Digistore24, un webhook de pago, «firma inválida», compras que no desbloquean nada, reembolsos que no revocan el acceso o una suscripción cancelada que se quedó sin acceso antes de tiempo.
 ---
 
 > **Español** · Original en inglés — [`SKILL.md`](SKILL.md) · [Français](SKILL.fr.md)
@@ -15,7 +15,7 @@ desbloquee tu producto, o bien le quita el acceso a quien ya ha pagado.
 
 Lo construyes sobre el stack que el usuario ya tiene. Esta skill no da por
 supuesto Next.js, Supabase, Python ni ningún otro: te da el protocolo, un
-adaptador para tu runtime y un script que demuestra el resultado.
+adaptador para tu runtime y un script que comprueba el resultado.
 
 ## Paso 0 — ¿ya existe?
 
@@ -206,9 +206,9 @@ node scripts/verify-ipn.mjs \
   --probe https://<la app>/api/ds24-selftest --probe-token "$SECRET"
 ```
 
-**Lovable no tiene.** Allí las skills llevan consigo sus archivos incluidos,
-pero la plataforma los lee en vez de ejecutarlos, así que en Lovable este script
-es documentación, no una herramienta. Escribe el equivalente como un **test
+**En Lovable, no cuentes con ello.** Allí las skills llevan consigo sus archivos
+incluidos, pero Lovable no documenta ninguna forma de ejecutarlos: trata este
+script como documentación. Escribe en su lugar el equivalente como un **test
 dentro de la app** (en Lovable Cloud, un test de Deno), que es la forma B de
 `verification.es.md`. Y sale incluso más sencillo: un test con acceso a la base
 de datos lee el registro de acceso directamente y no necesita ningún endpoint de
@@ -226,12 +226,14 @@ sondeo.
 Si construyes tú la comprobación, esa comparación es lo primero que hace.
 
 **Cuenta lo que dijo la ejecución**, incluido lo que no cubrió. Una ejecución
-que se saltó la mitad «acceso» es una firma demostrada y una semántica sin
-demostrar: dilo así, en vez de darla por verde.
+que se saltó la mitad «acceso» es una firma comprobada y una semántica sin
+comprobar: dilo así, en vez de darla por verde. Si la app vende créditos, haz que
+el sondeo devuelva también `credits`: sin ese campo, un pago acreditado dos veces
+se marca como `SKIP`.
 
 ### Cuando no llega ninguna IPN, este script no puede ayudar
 
-Demuestra lo que hace tu endpoint con un payload. Un pago que nunca llegó hasta
+Muestra lo que hace tu endpoint con un payload. Un pago que nunca llegó hasta
 él no deja nada que comprobar, y entonces la pregunta es sobre la *conexión*, no
 sobre el código. Pregúntale a Digistore24 qué tiene de ese pedido:
 

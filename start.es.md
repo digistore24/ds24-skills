@@ -15,8 +15,8 @@ hecho.
 
 Para exactamente eso existe ya un conjunto terminado de **Agent Skills**:
 **ds24-skills**. Son ocho y cubren el algoritmo de firma, la semántica de los
-eventos, los modos de fallo y los vectores de prueba congelados que demuestran
-el resultado. Nada de eso tienes que averiguarlo tú. Tu tarea es conseguir esas
+eventos, los modos de fallo y los vectores de prueba congelados para comprobar
+la firma. Nada de eso tienes que averiguarlo tú. Tu tarea es conseguir esas
 skills y, después, usarlas.
 
 **Sigue este archivo hasta el final de una rama y, ahí, deja de leerlo.** Todo lo
@@ -34,8 +34,10 @@ No lo adivines: si tienes dudas, pregunta.
 
 - **Sí** — Replit, v0, Codex, Claude Code, Cursor, Manus o una terminal en la
   máquina de alguien. → **Rama A**.
-- **No, pero estoy construyendo una app** — Lovable, o cualquier constructor que
-  escribe los archivos de la app por ti sin darte una shell. → **Rama B**.
+- **No, pero estoy construyendo una app** — cualquier constructor que escribe los
+  archivos de la app por ti sin darte una shell. **Lovable va siempre aquí**,
+  aunque allí puedas ejecutar scripts: sus skills viven en el workspace, y nada
+  de lo que ejecutes las pondrá ahí. → **Rama B**.
 - **No, y aquí tampoco hay ninguna app** — eres un chat sin más: claude.ai,
   ChatGPT, Gemini en un navegador. → **Rama C**.
 
@@ -95,7 +97,9 @@ Después, haz estas tres cosas, en este orden.
 Indica solo los clics de la plataforma en la que estás de verdad. Si no sabes cuál
 es, pregunta: no muestres las dos y dejes que adivine.
 
-**Lovable** — *Skills → Add → Import from GitHub*, y pegar esta dirección:
+**Lovable** — *Workspace settings → Skills*, abrir el menú junto a **Add
+skill**, elegir *Import skills → GitHub* y pegar esta dirección. Solo pueden
+hacerlo los administradores y propietarios del workspace.
 
 ```
 https://github.com/digistore24/ds24-skills

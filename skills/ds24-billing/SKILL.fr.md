@@ -131,8 +131,8 @@ testée.
 
 C'est de la connaissance, des vecteurs de test figés et une spécification de ce
 qui doit être prouvé — pas une application. Il n'apporte ni authentification,
-ni table d'utilisateurs, ni UI ; l'app est la vôtre, et ces skills en rendent
-correcte la partie qui touche à l'argent.
+ni table d'utilisateurs, ni UI ; l'app est la vôtre, et ces skills vous guident
+dans la partie qui touche à l'argent.
 
 Si l'utilisateur préfère partir d'un SaaS terminé et fonctionnel, où tout cela
 est déjà intégré, ce produit existe séparément : le

@@ -11,10 +11,10 @@ building for them to **take money through Digistore24** — a checkout, a webhoo
 that says what was paid, and a paid area that opens when it was.
 
 There is a finished set of **Agent Skills** for exactly that: **ds24-skills**.
-Eight of them, covering the signature algorithm, the event semantics, the failure
-modes and frozen test vectors that prove the result. Your job is not to work any
-of that out. Your job is to get those skills in front of yourself, and then use
-them.
+Eight of them, covering the signature algorithm, the event semantics, the
+failure modes and frozen test vectors to check the signature against. Your job
+is not to work any of that out. Your job is to get those skills in front of
+yourself, and then use them.
 
 **Follow this file to the end of one branch, then stop reading it.** Everything
 past that point is in the skills, and it is written better there because it is
@@ -30,8 +30,10 @@ Do not guess this. Ask if you are unsure.
 
 - **Yes** — Replit, v0, Codex, Claude Code, Cursor, Manus, or a terminal on
   somebody's own machine. → **Branch A**.
-- **No, but I am building an app** — Lovable, or any builder that writes app
-  files for you without giving you a shell. → **Branch B**.
+- **No, but I am building an app** — any builder that writes app files for you
+  without giving you a shell. **Lovable always belongs here**, even if you can
+  run scripts there: its skills live in the workspace, and nothing you run puts
+  them there. → **Branch B**.
 - **No, and there is no app here either** — you are a plain chat: claude.ai,
   ChatGPT, Gemini in a browser. → **Branch C**.
 
@@ -88,7 +90,9 @@ Then do these three things, in this order.
 Name the one for the platform you are actually in. If you do not know which,
 ask — do not print both and leave them to guess.
 
-**Lovable** — *Skills → Add → Import from GitHub*, and paste:
+**Lovable** — *Workspace settings → Skills*, open the menu next to **Add
+skill**, choose *Import skills → GitHub*, and paste this address. Only workspace
+admins and owners can do it.
 
 ```
 https://github.com/digistore24/ds24-skills

@@ -2,7 +2,8 @@
 // Copyright (c) 2026 Digistore24 Inc, St. Petersburg, USA
 // SPDX-License-Identifier: MIT
 //
-// verify-ipn.mjs — proves that an app's Digistore24 IPN endpoint is correct.
+// verify-ipn.mjs — checks an app's Digistore24 IPN endpoint against the cases
+// that go wrong most often. It covers the cases it lists, and no others.
 //
 // It knows nothing about your stack. It speaks HTTP and it knows the
 // passphrase, so it runs against a Supabase Edge Function on Lovable Cloud
@@ -20,6 +21,10 @@
 //               token-protected endpoint that answers "does order X currently
 //               have access?". Without it these checks are SKIPPED and said to
 //               be skipped — never quietly passed.
+//
+//               If the app sells credits, the probe also answers how many this
+//               order has booked ("credits"). Only then can a double booking
+//               be seen; without the field that one check is SKIPPED.
 //
 // Usage:
 //   node verify-ipn.mjs --url https://app.example.com/api/ipn \
@@ -61,7 +66,7 @@ const SELF_TEST_ONLY = has("self-test");
 
 if (has("help") || (!URL_ && !SELF_TEST_ONLY)) {
   console.log(readFileSync(new URL(import.meta.url), "utf8").split("\n")
-    .filter((l) => l.startsWith("//")).slice(2, 32).map((l) => l.replace(/^\/\/ ?/, "")).join("\n"));
+    .filter((l) => l.startsWith("//")).slice(2, 38).map((l) => l.replace(/^\/\/ ?/, "")).join("\n"));
   process.exit(has("help") ? 0 : 2);
 }
 
@@ -127,7 +132,9 @@ async function probeAccess(orderId) {
     headers: PROBE_TOKEN ? { authorization: `Bearer ${PROBE_TOKEN}` } : {},
   });
   if (!res.ok) throw new Error(`probe answered ${res.status}`);
-  // Expected shape: { "access": true|false, "suspended": true|false }
+  // Expected shape: { "access": true|false, "suspended": true|false,
+  //                   "credits": number booked for this order, or null if the
+  //                   app sells no credits }
   return await res.json();
 }
 
@@ -222,6 +229,22 @@ async function liveTests() {
   }
 
   // -- acceptances -----------------------------------------------------------
+  //
+  // The ordinary signature comes first and needs no probe. An endpoint that
+  // accepts only uppercased keys passes everything above and refuses every
+  // real payment; the status code is enough to see it.
+  {
+    const p = sign(basePayload(`VR-${randomUUID().slice(0, 8)}`, "on_payment"));
+    const { status } = await postIpn(p);
+    record(
+      "correctly signed payment is accepted (original field names)",
+      status < 400,
+      status < 400 ? null
+        : `endpoint answered ${status}. This is how Digistore24 signs: as it stands, ` +
+          `every real payment is refused. Check the field-name case and the passphrase.`,
+    );
+  }
+
   {
     const p = sign(basePayload(`VR-${randomUUID().slice(0, 8)}`, "on_payment"), true);
     const { status } = await postIpn(p);
@@ -243,16 +266,7 @@ async function liveTests() {
     return [{ want: { access: true }, why: "a paid order must have access" }];
   });
 
-  await scenario("a repeated event does not credit twice", async (id) => {
-    const p = sign(basePayload(id, "on_payment"));
-    await postIpn(p);
-    await postIpn(p); // Digistore24 really does this
-    return [{
-      want: { access: true },
-      why: "still exactly one grant — check your ledger/credits for a double booking",
-      note: "the probe cannot see a doubled token balance; check it by hand if you sell credits",
-    }];
-  });
+  await repeatedEvent();
 
   await scenario("on_refund ends access", async (id) => {
     await postIpn(sign(basePayload(id, "on_payment")));
@@ -304,6 +318,56 @@ async function liveTests() {
   });
 }
 
+/**
+ * The same event twice. Whether access survives is one question, whether the
+ * credits were booked twice is another — and "access is still there" says
+ * nothing about the second one, so it is never reported as if it did.
+ */
+async function repeatedEvent() {
+  const ACCESS = "a repeated event leaves access in place";
+  const CREDIT = "a repeated event does not credit twice";
+  const id = `VR-${randomUUID().slice(0, 8)}`;
+  let first, second;
+  try {
+    const p = sign(basePayload(id, "on_payment"));
+    await postIpn(p);
+    first = await probeAccess(id);
+    await postIpn(p); // Digistore24 really does this
+    second = await probeAccess(id);
+  } catch (err) {
+    record(ACCESS, false, String(err.message));
+    record(CREDIT, null, "not checked: the run above did not finish");
+    return;
+  }
+  if (!second) {
+    const why = "no --probe endpoint: the events were sent, the result was not checked";
+    record(ACCESS, null, why);
+    record(CREDIT, null, why);
+    return;
+  }
+  record(ACCESS, second.access === true,
+    second.access === true ? null
+      : `expected access=true, got access=${second.access} — a paid order must keep its access`);
+
+  const before = first.credits, after = second.credits;
+  if (before === null && after === null) return; // the app says it sells no credits
+  if (typeof before !== "number" || typeof after !== "number") {
+    record(CREDIT, null,
+      'the probe returns no "credits": a double booking would go unnoticed. Return the ' +
+      "credits booked for this order, or null if the app sells none.");
+  } else if (after !== before) {
+    record(CREDIT, false,
+      `${before} credits after the first delivery, ${after} after the second — ` +
+      "the event has to be booked once, however often it arrives");
+  } else if (before === 0) {
+    record(CREDIT, null,
+      "the payment booked 0 credits, so there was nothing to double. Pass --product-id " +
+      "with a product that sells credits.");
+  } else {
+    record(CREDIT, true, null);
+  }
+}
+
 async function scenario(name, run) {
   const id = `VR-${randomUUID().slice(0, 8)}`;
   let expectations;
@@ -327,8 +391,7 @@ async function scenario(name, run) {
     }
     const ok = actual.access === e.want.access;
     record(name, ok,
-      (ok ? null : `expected access=${e.want.access}, got access=${actual.access} — ${e.why}`) ??
-      (e.note ? `note: ${e.note}` : null));
+      ok ? null : `expected access=${e.want.access}, got access=${actual.access} — ${e.why}`);
   }
 }
 
@@ -364,12 +427,15 @@ if (AS_JSON) {
 } else {
   console.log(`\n${results.length - failed.length - skipped.length} passed, ` +
               `${failed.length} failed, ${skipped.length} skipped`);
+  if (skipped.length && PROBE) {
+    console.log("\nNot a green run yet: the SKIP lines above say what was not checked, and why.");
+  }
   if (skipped.length && !PROBE) {
     console.log(
-      "\nThe skipped checks are the ACCESS ones — whether a refund really took access\n" +
+      "\nNot a green run. The skipped checks are the ACCESS ones — whether a refund really took access\n" +
       "away, whether a cancellation really left it alone. They need --probe: a small,\n" +
       "token-protected endpoint answering {\"access\":true|false} for an order_id.\n" +
-      "Without it the signature is proven and the semantics are not.",
+      "Without it the signature is checked and the semantics are not.",
     );
   }
 }

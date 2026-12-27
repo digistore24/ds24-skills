@@ -64,7 +64,7 @@ Si `ds24-ipn` n'est pas installée, installez-la — sans ce qu'elle dit, cette
 étape ne peut pas être faite correctement.
 
 Au vert, **sans aucun saut**, sinon ce n'est pas prêt. Une exécution qui a sauté
-les contrôles d'accès prouve la signature et pas la sémantique — dites-le
+les contrôles d'accès a vérifié la signature, pas la sémantique — dites-le
 clairement plutôt que d'annoncer du vert.
 
 Supprimez l'endpoint de sonde une fois ce contrôle passé.

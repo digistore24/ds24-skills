@@ -13,11 +13,11 @@ que l'app que vous construisez pour elle **encaisse des paiements via
 Digistore24** : un checkout, un webhook qui annonce ce qui a été payé, et un
 espace payant qui s'ouvre une fois le paiement reçu.
 
-Pour cela, il existe un jeu d'**Agent Skills** tout prêt : **ds24-skills**.
-Huit skills, qui couvrent l'algorithme de signature, la sémantique des
-événements, les modes de défaillance et les vecteurs de test figés qui prouvent
-le résultat. Votre rôle n'est pas de redécouvrir tout cela. Votre rôle est de
-vous procurer ces skills, puis de vous en servir.
+Pour cela, il existe un jeu d'**Agent Skills** tout prêt : **ds24-skills**. Huit
+skills, qui couvrent l'algorithme de signature, la sémantique des événements,
+les modes de défaillance et les vecteurs de test figés qui servent à vérifier la
+signature. Votre rôle n'est pas de redécouvrir tout cela. Votre rôle est de vous
+procurer ces skills, puis de vous en servir.
 
 **Suivez ce fichier jusqu'au bout d'une branche, puis cessez de le lire.** Tout
 ce qui vient ensuite se trouve dans les skills, et c'est mieux écrit là-bas,
@@ -34,9 +34,10 @@ Ne le devinez pas. En cas de doute, demandez.
 
 - **Oui** — Replit, v0, Codex, Claude Code, Cursor, Manus, ou un terminal sur
   la machine de quelqu'un. → **Branche A**.
-- **Non, mais je construis une app** — Lovable, ou tout autre constructeur
-  d'apps qui écrit les fichiers à votre place sans vous donner de shell.
-  → **Branche B**.
+- **Non, mais je construis une app** — tout constructeur d'apps qui écrit les
+  fichiers à votre place sans vous donner de shell. **Lovable va toujours ici**,
+  même si vous pouvez y exécuter des scripts : ses skills vivent dans le
+  workspace, et rien de ce que vous exécutez ne les y met. → **Branche B**.
 - **Non, et il n'y a pas d'app ici non plus** — vous êtes un simple chat :
   claude.ai, ChatGPT, Gemini dans un navigateur. → **Branche C**.
 
@@ -97,7 +98,9 @@ Faites ensuite ces trois choses, dans cet ordre.
 Indiquez le parcours de clics de la plateforme où vous êtes réellement — un
 seul. Si vous ne savez pas laquelle, demandez — ne donnez pas les deux en laissant la personne deviner.
 
-**Lovable** — *Skills → Add → Import from GitHub*, puis collez :
+**Lovable** — *Workspace settings → Skills*, ouvrez le menu à côté de **Add
+skill**, choisissez *Import skills → GitHub*, puis collez l'adresse ci-dessous.
+Seuls les administrateurs et les propriétaires du workspace peuvent le faire.
 
 ```
 https://github.com/digistore24/ds24-skills
