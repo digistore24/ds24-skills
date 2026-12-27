@@ -99,7 +99,8 @@ es, pregunta: no muestres las dos y dejes que adivine.
 
 **Lovable** — *Workspace settings → Skills*, abrir el menú junto a **Add
 skill**, elegir *Import skills → GitHub* y pegar esta dirección. Solo pueden
-hacerlo los administradores y propietarios del workspace.
+hacerlo los administradores y propietarios del workspace; los demás la importan
+en *Account settings → Skills*, solo para sí mismos.
 
 ```
 https://github.com/digistore24/ds24-skills

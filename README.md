@@ -46,8 +46,9 @@ https://github.com/digistore24/ds24-skills
 ```
 
 That is the whole installation, and it brings **all eight** — no download, no
-unpacking, nothing installed on your machine. Lovable lets workspace admins and
-owners do this, nobody else.
+unpacking, nothing installed on your machine. Only workspace admins
+and owners can do this; anybody else imports the same address under *Account
+settings → Skills*, for themselves alone.
 
 Lovable imports one skill per address, so what arrives is the pack's own
 [`SKILL.md`](SKILL.md): the door. It carries the other eight as bundled files,
@@ -177,8 +178,12 @@ Cloud exactly as against a Next.js route on Replit. After `npx skills add`:
 node .agents/skills/ds24-ipn/scripts/verify-ipn.mjs \
   --url https://your-app.example.com/api/ipn \
   --passphrase "$DIGISTORE_IPN_PASSPHRASE" \
+  --product-id 512345 \
   --probe https://your-app.example.com/api/ds24-selftest --probe-token "$SECRET"
 ```
+
+`--product-id` is the id of a Digistore24 product your app knows. Without it the
+checker sends an unknown one, and a correctly built app grants nothing for that.
 
 **On Lovable, do not count on running it.** Bundled files travel with a skill
 there, but Lovable documents no way to run them — so the skill has the agent

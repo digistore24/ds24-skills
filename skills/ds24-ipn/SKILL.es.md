@@ -203,8 +203,13 @@ el script que viene con esta skill; solo necesita Node y conexión a la red:
 node scripts/verify-ipn.mjs \
   --url https://<la app>/api/ipn \
   --passphrase "$DIGISTORE_IPN_PASSPHRASE" \
+  --product-id 512345 \
   --probe https://<la app>/api/ds24-selftest --probe-token "$SECRET"
 ```
+
+`--product-id` es el id de un producto de Digistore24 que tu app conoce. Sin él,
+el verificador envía uno desconocido, y una app bien hecha no concede nada por
+eso.
 
 **En Lovable, no cuentes con ello.** Allí las skills llevan consigo sus archivos
 incluidos, pero Lovable no documenta ninguna forma de ejecutarlos: trata este

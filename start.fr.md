@@ -100,7 +100,8 @@ seul. Si vous ne savez pas laquelle, demandez — ne donnez pas les deux en lais
 
 **Lovable** — *Workspace settings → Skills*, ouvrez le menu à côté de **Add
 skill**, choisissez *Import skills → GitHub*, puis collez l'adresse ci-dessous.
-Seuls les administrateurs et les propriétaires du workspace peuvent le faire.
+Seuls les administrateurs et les propriétaires du workspace peuvent le faire ;
+les autres l'importent sous *Account settings → Skills*, pour leur seul usage.
 
 ```
 https://github.com/digistore24/ds24-skills

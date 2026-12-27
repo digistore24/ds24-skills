@@ -46,9 +46,11 @@ choisissez *Import skills → GitHub*, puis collez :
 https://github.com/digistore24/ds24-skills
 ```
 
-Sur Lovable, seuls les administrateurs et les propriétaires du workspace peuvent
-le faire. L'installation s'arrête là, et elle apporte **les huit skills** — rien
-à télécharger, rien à décompresser, rien d'installé sur votre machine.
+L'installation s'arrête là, et elle apporte **les huit skills** — rien à
+télécharger, rien à décompresser, rien d'installé sur votre machine. Seuls les
+administrateurs et les propriétaires du workspace peuvent le faire ; les autres
+importent la même adresse sous *Account settings → Skills*, pour leur seul
+usage.
 
 Lovable importe une skill par adresse ; ce qui arrive est donc le
 [`SKILL.md`](SKILL.fr.md) du pack lui-même : la porte. Elle transporte les huit
@@ -189,8 +191,13 @@ sur Replit. Après `npx skills add` :
 node .agents/skills/ds24-ipn/scripts/verify-ipn.mjs \
   --url https://your-app.example.com/api/ipn \
   --passphrase "$DIGISTORE_IPN_PASSPHRASE" \
+  --product-id 512345 \
   --probe https://your-app.example.com/api/ds24-selftest --probe-token "$SECRET"
 ```
+
+`--product-id` est l'id d'un produit Digistore24 que votre app connaît. Sans lui,
+le vérificateur en envoie un inconnu, et une app bien construite n'accorde rien
+pour celui-là.
 
 **Sur Lovable, ne comptez pas pouvoir le lancer.** Les fichiers embarqués y
 voyagent bien avec la skill, mais Lovable ne documente aucun moyen de les

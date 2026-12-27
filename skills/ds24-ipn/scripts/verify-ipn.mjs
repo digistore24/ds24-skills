@@ -415,6 +415,13 @@ if (!SELF_TEST_ONLY) {
       "--passphrase or DIGISTORE_IPN_PASSPHRASE is required to sign anything");
   } else {
     if (!AS_JSON) console.log(`\nEndpoint: ${URL_}${PROBE ? `\nProbe:    ${PROBE}` : ""}\n`);
+    if (PROBE && !flag("product-id") && !AS_JSON) {
+      console.log(
+        "Note: no --product-id given, so an unknown product (999999) is sent. An app that\n" +
+        "grants nothing for unknown products is RIGHT and still fails the access checks\n" +
+        "below. Pass the id of a product your app knows.\n",
+      );
+    }
     await liveTests();
   }
 }

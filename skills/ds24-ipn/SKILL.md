@@ -187,8 +187,12 @@ nothing else:
 node scripts/verify-ipn.mjs \
   --url https://<the app>/api/ipn \
   --passphrase "$DIGISTORE_IPN_PASSPHRASE" \
+  --product-id 512345 \
   --probe https://<the app>/api/ds24-selftest --probe-token "$SECRET"
 ```
+
+`--product-id` is the id of a Digistore24 product your app knows. Without it the
+checker sends an unknown one, and a correctly built app grants nothing for that.
 
 **On Lovable, do not count on it.** Skills carry their bundled files there, but
 Lovable documents no way to run them — so treat this script as documentation.

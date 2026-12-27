@@ -46,9 +46,10 @@ plataforma.
 https://github.com/digistore24/ds24-skills
 ```
 
-En Lovable, esto solo pueden hacerlo los administradores y propietarios del
-workspace. Esa es toda la instalación, y trae **las ocho** — sin descargar nada,
-sin descomprimir nada, sin instalar nada en tu máquina.
+Esa es toda la instalación, y trae **las ocho** — sin descargar nada, sin
+descomprimir nada, sin instalar nada en tu máquina. Esto solo pueden hacerlo los
+administradores y propietarios del workspace; los demás importan la misma
+dirección en *Account settings → Skills*, solo para sí mismos.
 
 Lovable importa una skill por dirección, así que lo que llega es el
 [`SKILL.md`](SKILL.es.md) del propio pack: la puerta. Lleva las otras ocho como
@@ -185,8 +186,13 @@ Lovable Cloud que contra una ruta de Next.js en Replit. Después de
 node .agents/skills/ds24-ipn/scripts/verify-ipn.mjs \
   --url https://your-app.example.com/api/ipn \
   --passphrase "$DIGISTORE_IPN_PASSPHRASE" \
+  --product-id 512345 \
   --probe https://your-app.example.com/api/ds24-selftest --probe-token "$SECRET"
 ```
+
+`--product-id` es el id de un producto de Digistore24 que tu app conoce. Sin él,
+el verificador envía uno desconocido, y una app bien hecha no concede nada por
+eso.
 
 **En Lovable, no cuentes con poder ejecutarlo.** Allí los archivos incluidos
 viajan con la skill, pero Lovable no documenta ninguna forma de ejecutarlos —
