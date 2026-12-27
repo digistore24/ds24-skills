@@ -134,13 +134,15 @@ qu'aucune des deux ne se manifeste pendant les tests :
   obtenir un 200, et un timeout de votre côté, même une fois le travail fait,
   compte comme un échec. **Chaque écriture de votre handler doit être
   idempotente**, sous une clé tirée du payload : `order_id` plus le nom de
-  l'événement. `order_id` est l'identifiant que Digistore24 garantit,
+  l'événement plus `transaction_id` (si un événement n'en porte pas, son
+  `sha_sign`). `order_id` est l'identifiant que Digistore24 garantit,
   documenté comme *« ID unique de la commande. Plusieurs transactions d'une
   même commande portent le même order-ID »* : le paiement, son remboursement,
   une rétrofacturation (chargeback) et chaque renouvellement automatique d'un
-  même abonnement arrivent tous avec cette même valeur. C'est ce qui en fait à
-  la fois la clé d'idempotence et la clé sous laquelle l'accès lui-même est
-  stocké — un remboursement ne peut révoquer ce qu'un paiement a accordé que si
+  même abonnement arrivent tous avec cette même valeur. `order_id` et le
+  nom de l'événement ne suffisent donc pas : l'`on_payment` du deuxième mois
+  passerait pour un renvoi du premier et serait écarté. Et c'est pourquoi
+  `order_id` est la clé sous laquelle l'accès lui-même est stocké — un remboursement ne peut révoquer ce qu'un paiement a accordé que si
   les deux s'entendent sur l'identifiant. Créditer un solde de tokens sans une
   telle clé distribue les crédits deux fois.
 

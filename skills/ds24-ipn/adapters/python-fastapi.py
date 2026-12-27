@@ -80,8 +80,9 @@ async def ipn(request: Request) -> Response:
 #   anything else                              → accept, change nothing
 #
 # Two invariants that are not visible in the mapping:
-#   - every write is idempotent, keyed on (order_id, event) with a UNIQUE
-#     constraint — not a SELECT followed by an INSERT
+#   - every write is idempotent, keyed on (order_id, event, transaction_id) with
+#     a UNIQUE constraint — not a SELECT followed by an INSERT. Every rebill has
+#     the same order_id; without the transaction the second one is dropped
 #   - once access has ended, no later event may reopen it
 
 async def record_raw_ipn(raw: str, params: dict[str, str]) -> None:

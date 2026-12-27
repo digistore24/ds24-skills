@@ -131,7 +131,10 @@ verify_jwt = false
 Notez-les dans les notes de l'app elle-même, car ils sont invisibles à la
 relecture :
 
-- **Chaque écriture est idempotente**, avec `(order_id, event)` pour clé — par
+- **Chaque écriture est idempotente**, avec `(order_id, event,
+  transaction_id)` pour clé : tous les paiements d'un abonnement portent le même
+  `order_id`, et sans la transaction celui du deuxième mois est écarté comme un
+  simple renvoi. Par
   une contrainte UNIQUE, pas par un `SELECT` suivi d'un `INSERT`, que deux
   renvois simultanés traversent sans encombre. Digistore24 réessaie après un
   timeout, même quand le travail avait réussi.

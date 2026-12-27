@@ -71,11 +71,17 @@ Deno.serve(async (req: Request) => {
   if (event === "connection_test") return new Response("OK", { status: 200 });
 
   // Store the raw payload BEFORE acting on it.
-  await supabase.from("ipn_events").insert({
+  const { error: notStored } = await supabase.from("ipn_events").insert({
     event,
     order_id: params["order_id"] ?? null,
     raw,
   });
+  if (notStored) {
+    // The one failure that must NOT be answered with 200: nothing is stored to
+    // replay from, so Digistore24's retry is the only copy left.
+    console.error("[ipn] could not store the event", event, params["order_id"], notStored);
+    return new Response("temporarily unavailable", { status: 500 });
+  }
 
   try {
     await handleEvent(event, params);
@@ -106,8 +112,13 @@ Deno.serve(async (req: Request) => {
 //   );
 //   create table ipn_processed (
 //     order_id text not null, event text not null,
-//     primary key (order_id, event)          -- this IS the idempotency
+//     transaction_id text not null,
+//     primary key (order_id, event, transaction_id)  -- this IS the idempotency
 //   );
+//
+// The transaction is part of the key because every rebill of a subscription
+// arrives with the SAME order_id: without it the second month's on_payment looks
+// like a redelivery of the first, and is dropped.
 
 async function handleEvent(event: string, params: IpnParams): Promise<void> {
   const orderId = params["order_id"] ?? "";
@@ -115,21 +126,43 @@ async function handleEvent(event: string, params: IpnParams): Promise<void> {
 
   // Idempotency through the primary key, not through a SELECT followed by an
   // INSERT — two concurrent redeliveries walk straight through that.
-  const { error: seen } = await supabase
-    .from("ipn_processed")
-    .insert({ order_id: orderId, event });
-  if (seen) return; // already handled
+  // An event without a transaction is told apart by its signature.
+  const key = {
+    order_id: orderId,
+    event,
+    transaction_id: params["transaction_id"] || params["sha_sign"] || "",
+  };
+  const { error: seen } = await supabase.from("ipn_processed").insert(key);
+  if (seen?.code === "23505") return; // already handled
+  if (seen) throw seen; // anything else is a failure, not a duplicate
 
+  try {
+    await applyEvent(event, orderId, productId);
+  } catch (err) {
+    // Not handled after all. Leaving the mark would make a replay skip it, and a
+    // refund that failed once would leave the access open for good.
+    await supabase.from("ipn_processed").delete().match(key);
+    throw err;
+  }
+}
+
+// supabase-js RETURNS an error instead of throwing it. A write whose error
+// nobody reads is a refund that silently did not happen.
+function must({ error }: { error: unknown }): void {
+  if (error) throw error;
+}
+
+async function applyEvent(event: string, orderId: string, productId: string): Promise<void> {
   switch (event) {
     case "on_payment":
     case "on_payment_subscription_signup":
       // Grants access — and LIFTS a suspension. `suspended_at: null` in the
       // upsert is what does the lifting; an insert-only would leave a paying
       // customer suspended.
-      await supabase.from("access_grants").upsert(
+      must(await supabase.from("access_grants").upsert(
         { order_id: orderId, product_id: productId, suspended_at: null },
         { onConflict: "order_id,product_id" },
-      );
+      ));
       break;
 
     case "on_refund":
@@ -141,21 +174,21 @@ async function handleEvent(event: string, params: IpnParams): Promise<void> {
 
     case "on_payment_missed":
       // Reversible: suspended, never ended.
-      await supabase
+      must(await supabase
         .from("access_grants")
         .update({ suspended_at: new Date().toISOString() })
         .eq("order_id", orderId)
-        .is("ended_at", null);
+        .is("ended_at", null));
       break;
 
     case "on_rebill_resumed":
       // Lifts a suspension and NOTHING else — no upsert, so it can never
       // create a row for a purchase that has none.
-      await supabase
+      must(await supabase
         .from("access_grants")
         .update({ suspended_at: null })
         .eq("order_id", orderId)
-        .is("ended_at", null);
+        .is("ended_at", null));
       break;
 
     case "on_rebill_cancelled":
@@ -179,9 +212,9 @@ async function endAccess(
   // update decides on the row as it is right now, and a concurrent redelivery
   // may have ended it since. It also keeps a refund's reason from being
   // overwritten by a later last_paid_day.
-  await supabase
+  must(await supabase
     .from("access_grants")
     .update({ ended_at: new Date().toISOString(), ended_reason: reason })
     .eq("order_id", orderId)
-    .is("ended_at", null);
+    .is("ended_at", null));
 }

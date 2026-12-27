@@ -78,9 +78,12 @@ async function handleEvent(event: string, params: IpnParams): Promise<void> {
   // Idempotency: this exact event for this exact order may already have been
   // processed. Digistore24 retries until it gets a 200 — including after a
   // timeout that followed a successful write. Enforce it with a UNIQUE
-  // constraint on (order_id, event), not with a SELECT-then-INSERT, which two
-  // concurrent redeliveries walk straight through.
-  if (await alreadyProcessed(orderId, event)) return;
+  // constraint on (order_id, event, transaction_id), not with a
+  // SELECT-then-INSERT, which two concurrent redeliveries walk straight through.
+  // The transaction belongs in the key: every rebill has the same order_id, and
+  // without it the second month's payment is dropped as a redelivery.
+  const transactionId = params["transaction_id"] || params["sha_sign"] || "";
+  if (await alreadyProcessed(orderId, event, transactionId)) return;
 
   switch (event) {
     case "on_payment":
@@ -124,11 +127,11 @@ async function handleEvent(event: string, params: IpnParams): Promise<void> {
       break;
   }
 
-  await markProcessed(orderId, event);
+  await markProcessed(orderId, event, transactionId);
 }
 
-declare function alreadyProcessed(orderId: string, event: string): Promise<boolean>;
-declare function markProcessed(orderId: string, event: string): Promise<void>;
+declare function alreadyProcessed(orderId: string, event: string, transactionId: string): Promise<boolean>;
+declare function markProcessed(orderId: string, event: string, transactionId: string): Promise<void>;
 /** Must also clear a suspension on a row that already exists. */
 declare function grantOrResumeAccess(orderId: string, productId: string): Promise<void>;
 declare function suspendAccess(orderId: string, productId: string): Promise<void>;

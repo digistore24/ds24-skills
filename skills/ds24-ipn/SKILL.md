@@ -116,7 +116,9 @@ verify_jwt = false
 
 Write these down in the app's own notes, because they are invisible in review:
 
-- **Every write is idempotent**, keyed on `(order_id, event)` — with a UNIQUE
+- **Every write is idempotent**, keyed on `(order_id, event, transaction_id)` —
+  every rebill of a subscription has the same `order_id`, so without the
+  transaction the second month's payment is dropped as a redelivery. With a UNIQUE
   constraint, not a `SELECT` followed by an `INSERT`, which two concurrent
   redeliveries walk straight through. Digistore24 retries after a timeout even
   when the work succeeded.

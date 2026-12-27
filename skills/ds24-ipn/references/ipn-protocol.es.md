@@ -133,13 +133,15 @@ ninguna de las dos aparece en las pruebas:
 - **El mismo evento llega más de una vez.** Digistore24 reintenta hasta recibir
   un 200, y un timeout de tu lado, aunque el trabajo ya estuviera hecho, cuenta
   como fallo. **Cada escritura de tu handler tiene que ser idempotente**, con
-  una clave tomada del payload: `order_id` más el nombre del evento. `order_id`
+  una clave tomada del payload: `order_id` más el nombre del evento más
+  `transaction_id` (si un evento no lo lleva, su `sha_sign`). `order_id`
   es el identificador que Digistore24 garantiza, y su documentación lo describe
   como *«ID único del pedido. Varias transacciones del mismo pedido llevan el
   mismo order-ID»*: el pago, su reembolso, un contracargo y cada recobro
-  periódico de una misma suscripción llegan todos con ese mismo valor. Eso es lo
-  que lo convierte, a la vez, en clave de idempotencia y en la clave bajo la que
-  se guarda el propio acceso — un reembolso solo puede revocar lo que un pago
+  periódico de una misma suscripción llegan todos con ese mismo valor. Por eso
+  `order_id` y el nombre del evento no bastan: el `on_payment` del segundo mes
+  parecería un reenvío del primero y se descartaría. Y por eso `order_id` es la
+  clave bajo la que se guarda el propio acceso — un reembolso solo puede revocar lo que un pago
   concedió si los dos coinciden en el identificador. Abonar créditos en un saldo
   de tokens sin una clave así los reparte dos veces.
 

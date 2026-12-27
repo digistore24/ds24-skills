@@ -126,7 +126,10 @@ verify_jwt = false
 Anótalas en las notas de la propia app, porque en una revisión de código son
 invisibles:
 
-- **Cada escritura es idempotente**, con clave `(order_id, event)` — y mediante
+- **Cada escritura es idempotente**, con clave `(order_id, event,
+  transaction_id)`: todos los cobros de una suscripción llevan el mismo
+  `order_id`, así que sin la transacción el pago del segundo mes se descarta como
+  si fuera un reenvío. Y mediante
   una restricción UNIQUE, no con un `SELECT` seguido de un `INSERT`, que dos
   reenvíos concurrentes atraviesan sin que nada los pare. Digistore24 reintenta
   tras un timeout aunque el trabajo haya salido bien.

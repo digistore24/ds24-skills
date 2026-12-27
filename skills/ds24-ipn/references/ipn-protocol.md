@@ -122,12 +122,15 @@ neither of them shows up in testing:
 - **The same event arrives more than once.** Digistore24 retries until it gets a
   200, and a timeout on your side after the work was done still counts as a
   failure. **Every write your handler makes has to be idempotent**, keyed on
-  something from the payload — `order_id` plus the event name. `order_id` is the
+  something from the payload — `order_id` plus the event name plus
+  `transaction_id` (where an event carries none, its `sha_sign`). `order_id` is the
   identifier Digistore24 guarantees, and it is documented as *"Unique ID of the
   order. Multiple transactions of the same order have the same order-ID"*: the
   payment, its refund, a chargeback and every rebilling of one subscription all
-  arrive carrying that same value. That is what makes it both the idempotency key
-  and the key access itself is stored under — a refund can only revoke what a
+  arrive carrying that same value. So `order_id` and the event name alone are not
+  enough: the second month's `on_payment` would look like a redelivery of the
+  first and be dropped. And it is why `order_id` is the key access itself is
+  stored under — a refund can only revoke what a
   payment granted if the two agree on the identifier. Crediting a token balance
   without such a key hands out the credits twice.
 
